@@ -1,0 +1,19 @@
+{
+  "name": "ai-topper-practice",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "npm run build && node server.js",
+    "start": "node server.js",
+    "build": "esbuild src/firebase-sync.js --bundle --format=iife --outfile=firebase-sync.js --minify && node --check app.js server.js sw.js firebase-sync.js",
+    "lint": "node --check app.js server.js sw.js && npx eslint firestore.rules"
+  },
+  "dependencies": {
+    "@firebase/eslint-plugin-security-rules": "^0.0.2",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.16.0",
+    "express": "^4.21.2",
+    "firebase": "^13.4.0"
+  }
+}

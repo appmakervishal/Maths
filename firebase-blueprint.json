@@ -1,0 +1,251 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized classroom administrator record for privileged operations.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the administrator."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "description": "Verified email address of the administrator."
+        },
+        "grantedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the admin who granted access."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was created."
+        }
+      },
+      "required": ["uid", "email", "grantedBy", "createdAt"]
+    },
+    "DeviceSettings": {
+      "title": "DeviceSettings",
+      "description": "Board timer, schedule, and lock configuration snapshot for a classroom device.",
+      "type": "object",
+      "properties": {
+        "autoForward": {
+          "type": "boolean"
+        },
+        "timerMode": {
+          "type": "string",
+          "enum": ["answers", "standard"],
+          "maxLength": 16
+        },
+        "standardDurationMin": {
+          "type": "number"
+        },
+        "answersOffsetMin": {
+          "type": "number"
+        },
+        "startTime": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "endTime": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "endLockEnabled": {
+          "type": "boolean"
+        },
+        "presenterLock": {
+          "type": "boolean"
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "dark"],
+          "maxLength": 10
+        },
+        "answersUnlocked": {
+          "type": "boolean"
+        },
+        "timerRunning": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "autoForward",
+        "timerMode",
+        "standardDurationMin",
+        "answersOffsetMin",
+        "startTime",
+        "endTime",
+        "endLockEnabled",
+        "presenterLock",
+        "theme",
+        "answersUnlocked",
+        "timerRunning"
+      ]
+    },
+    "ClassroomDevice": {
+      "title": "ClassroomDevice",
+      "description": "Active student or smart-board device synced in real time via Firestore without requiring Google sign-in.",
+      "type": "object",
+      "properties": {
+        "deviceId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "deviceNumber": {
+          "type": "integer"
+        },
+        "deviceName": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "status": {
+          "type": "string",
+          "enum": ["online", "offline"],
+          "maxLength": 12
+        },
+        "currentQuestionIndex": {
+          "type": "integer"
+        },
+        "currentQuestionNumber": {
+          "type": "integer"
+        },
+        "currentView": {
+          "type": "string",
+          "enum": ["question", "gate", "answers"],
+          "maxLength": 16
+        },
+        "questionSection": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "timerRemainingSec": {
+          "type": "integer"
+        },
+        "timerRunning": {
+          "type": "boolean"
+        },
+        "boardLocked": {
+          "type": "boolean"
+        },
+        "answersUnlocked": {
+          "type": "boolean"
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "dark"],
+          "maxLength": 10
+        },
+        "zoom": {
+          "type": "number"
+        },
+        "settingsSnapshot": {
+          "$ref": "#/entities/DeviceSettings"
+        },
+        "remoteCommandId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "remoteQuestionIndex": {
+          "type": "integer"
+        },
+        "remoteQuestionSeq": {
+          "type": "integer"
+        },
+        "remoteLocked": {
+          "type": "boolean"
+        },
+        "remoteLockOverrideSeq": {
+          "type": "integer"
+        },
+        "remoteSpeechText": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "remoteSpeechSeq": {
+          "type": "integer"
+        },
+        "remoteSettings": {
+          "$ref": "#/entities/DeviceSettings"
+        },
+        "remoteSettingsSeq": {
+          "type": "integer"
+        },
+        "lastAckCommandId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "lastSeenAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "deviceId",
+        "ownerId",
+        "deviceNumber",
+        "deviceName",
+        "status",
+        "currentQuestionIndex",
+        "currentQuestionNumber",
+        "currentView",
+        "questionSection",
+        "timerRemainingSec",
+        "timerRunning",
+        "boardLocked",
+        "answersUnlocked",
+        "theme",
+        "zoom",
+        "settingsSnapshot",
+        "remoteCommandId",
+        "remoteQuestionIndex",
+        "remoteQuestionSeq",
+        "remoteLocked",
+        "remoteLockOverrideSeq",
+        "remoteSpeechText",
+        "remoteSpeechSeq",
+        "remoteSettings",
+        "remoteSettingsSeq",
+        "lastAckCommandId",
+        "lastSeenAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": {
+        "$ref": "#/entities/AdminUser"
+      },
+      "description": "Authorized admin user documents keyed by Firebase Auth UID."
+    },
+    "/devices/{deviceId}": {
+      "schema": {
+        "$ref": "#/entities/ClassroomDevice"
+      },
+      "description": "Classroom devices with live telemetry, screen state, and remote command channels."
+    }
+  }
+}

@@ -1,0 +1,34 @@
+ANSWER KEY & TIME ALLOCATION GUIDE: SELF MANAGEMENT, ICT & MODELLING IN AI
+Format: question_number => option(time_in_seconds)
+==================================================================================
+
+ANSWER KEY WITH TIME ALLOCATION (IN SECONDS):
+----------------------------------------------------------------------------------
+1 => a(75)    2 => c(80)    3 => b(85)    4 => d(85)    5 => b(75)    6 => a(75)    7 => d(75)    8 => c(85)    9 => b(85)    10 => a(85)
+11 => d(75)   12 => c(85)   13 => a(85)   14 => b(75)   15 => d(75)   16 => b(75)   17 => a(85)   18 => c(75)   19 => d(75)   20 => b(80)
+21 => a(85)   22 => c(85)   23 => d(85)   24 => b(75)   25 => a(85)   26 => c(85)   27 => b(85)   28 => d(75)   29 => a(85)   30 => c(85)
+31 => c(85)   32 => d(85)   33 => b(85)   34 => a(85)   35 => d(85)   36 => c(85)   37 => b(85)   38 => d(90)   39 => c(95)   40 => b(95)
+41 => a(90)   42 => d(100)  43 => b(90)   44 => c(90)   45 => a(95)   46 => d(90)   47 => b(85)   48 => c(85)   49 => d(90)   50 => a(90)
+
+==================================================================================
+Total Recommended Time for All 50 Questions: 4200 seconds (70.0 minutes)
+
+CATEGORY & SKILL SUMMARY:
+  - Category 3(hard): 39 questions (average 87s each)
+  - Category 2(medium): 11 questions (average 75s each)
+
+TOPPER EXAM STRATEGY:
+  1. [Trap: Self-Management - Stress vs Eustress vs Distress, Self-motivation vs Self-awareness confusion]
+     - Remember: Eustress energizes and improves performance; Distress creates panic and impairs cognition.
+     - Time Management Matrix: Quadrant II (Important, Not Urgent) is proactive and prevents Quadrant I crises.
+  2. [Trap: ICT Skills - Save vs Save As, Absolute vs Relative cell referencing, Count vs CountA]
+     - Absolute reference ($A$1) does not shift when copied; Relative (B1) shifts by relative rows and columns.
+     - COUNT tallies strictly numeric cells; COUNTA tallies all non-blank cells including text.
+  3. [Trap: Modelling - Supervised (Classification/Regression) vs Unsupervised (Clustering)]
+     - Categorical/discrete target = Classification; Continuous numerical quantity = Regression.
+     - Unlabeled grouping based on similarity = Clustering; Trial-and-error reward signals = Reinforcement Learning.
+  4. [Trap: Confusion Matrix & Metrics Calculation]
+     - Precision = TP / (TP + FP). Prioritize high Precision when False Positives are intolerable (e.g., spam filter).
+     - Recall = TP / (TP + FN). Prioritize high Recall when False Negatives are dangerous (e.g., tumor detection, security threat).
+     - F1 Score = 2 * (Precision * Recall) / (Precision + Recall). Harmonic mean penalizes extreme imbalances.
+     - High accuracy on imbalanced datasets is misleading (Accuracy Paradox).

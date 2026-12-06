@@ -1,0 +1,298 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default-Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'vishal@appmakers.work.gd';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidAdminUser(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'grantedBy', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'grantedBy', 'createdAt']) &&
+        isValidId(data.uid) &&
+        data.uid == userId &&
+        data.email is string &&
+        data.email.size() >= 3 &&
+        data.email.size() <= 254 &&
+        isValidId(data.grantedBy) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidDeviceSettings(s) {
+      return s is map &&
+        s.keys().hasAll([
+          'autoForward',
+          'timerMode',
+          'standardDurationMin',
+          'answersOffsetMin',
+          'startTime',
+          'endTime',
+          'endLockEnabled',
+          'presenterLock',
+          'theme',
+          'answersUnlocked',
+          'timerRunning'
+        ]) &&
+        s.keys().hasOnly([
+          'autoForward',
+          'timerMode',
+          'standardDurationMin',
+          'answersOffsetMin',
+          'startTime',
+          'endTime',
+          'endLockEnabled',
+          'presenterLock',
+          'theme',
+          'answersUnlocked',
+          'timerRunning'
+        ]) &&
+        s.autoForward is bool &&
+        s.timerMode in ['answers', 'standard'] &&
+        s.standardDurationMin is number &&
+        s.standardDurationMin >= 0.5 &&
+        s.standardDurationMin <= 30 &&
+        s.answersOffsetMin is number &&
+        s.answersOffsetMin >= -5 &&
+        s.answersOffsetMin <= 15 &&
+        s.startTime is string &&
+        s.startTime.size() <= 10 &&
+        s.endTime is string &&
+        s.endTime.size() <= 10 &&
+        s.endLockEnabled is bool &&
+        s.presenterLock is bool &&
+        s.theme in ['light', 'dark'] &&
+        s.answersUnlocked is bool &&
+        s.timerRunning is bool;
+    }
+
+    function isValidClassroomDevice(data) {
+      return data.keys().hasAll([
+          'deviceId',
+          'ownerId',
+          'deviceNumber',
+          'deviceName',
+          'status',
+          'currentQuestionIndex',
+          'currentQuestionNumber',
+          'currentView',
+          'questionSection',
+          'timerRemainingSec',
+          'timerRunning',
+          'boardLocked',
+          'answersUnlocked',
+          'theme',
+          'zoom',
+          'settingsSnapshot',
+          'remoteCommandId',
+          'remoteQuestionIndex',
+          'remoteQuestionSeq',
+          'remoteLocked',
+          'remoteLockOverrideSeq',
+          'remoteSpeechText',
+          'remoteSpeechSeq',
+          'remoteSettings',
+          'remoteSettingsSeq',
+          'lastAckCommandId',
+          'lastSeenAt',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'deviceId',
+          'ownerId',
+          'deviceNumber',
+          'deviceName',
+          'status',
+          'currentQuestionIndex',
+          'currentQuestionNumber',
+          'currentView',
+          'questionSection',
+          'timerRemainingSec',
+          'timerRunning',
+          'boardLocked',
+          'answersUnlocked',
+          'theme',
+          'zoom',
+          'settingsSnapshot',
+          'remoteCommandId',
+          'remoteQuestionIndex',
+          'remoteQuestionSeq',
+          'remoteLocked',
+          'remoteLockOverrideSeq',
+          'remoteSpeechText',
+          'remoteSpeechSeq',
+          'remoteSettings',
+          'remoteSettingsSeq',
+          'lastAckCommandId',
+          'lastSeenAt',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.deviceId) &&
+        data.deviceId.size() <= 64 &&
+        isValidId(data.ownerId) &&
+        data.deviceNumber is int &&
+        data.deviceNumber >= 1 &&
+        data.deviceNumber <= 999 &&
+        data.deviceName is string &&
+        data.deviceName.size() >= 1 &&
+        data.deviceName.size() <= 60 &&
+        data.status in ['online', 'offline'] &&
+        data.currentQuestionIndex is int &&
+        data.currentQuestionIndex >= 0 &&
+        data.currentQuestionIndex <= 100 &&
+        data.currentQuestionNumber is int &&
+        data.currentQuestionNumber >= 1 &&
+        data.currentQuestionNumber <= 101 &&
+        data.currentView in ['question', 'gate', 'answers'] &&
+        data.questionSection is string &&
+        data.questionSection.size() <= 120 &&
+        data.timerRemainingSec is int &&
+        data.timerRemainingSec >= 0 &&
+        data.timerRemainingSec <= 3600 &&
+        data.timerRunning is bool &&
+        data.boardLocked is bool &&
+        data.answersUnlocked is bool &&
+        data.theme in ['light', 'dark'] &&
+        data.zoom is number &&
+        data.zoom >= 0.5 &&
+        data.zoom <= 3.0 &&
+        isValidDeviceSettings(data.settingsSnapshot) &&
+        data.remoteCommandId is string &&
+        data.remoteCommandId.size() <= 64 &&
+        data.remoteQuestionIndex is int &&
+        data.remoteQuestionIndex >= -1 &&
+        data.remoteQuestionIndex <= 100 &&
+        data.remoteQuestionSeq is int &&
+        data.remoteQuestionSeq >= 0 &&
+        data.remoteLocked is bool &&
+        data.remoteLockOverrideSeq is int &&
+        data.remoteLockOverrideSeq >= 0 &&
+        data.remoteSpeechText is string &&
+        data.remoteSpeechText.size() <= 300 &&
+        data.remoteSpeechSeq is int &&
+        data.remoteSpeechSeq >= 0 &&
+        isValidDeviceSettings(data.remoteSettings) &&
+        data.remoteSettingsSeq is int &&
+        data.remoteSettingsSeq >= 0 &&
+        data.lastAckCommandId is string &&
+        data.lastAckCommandId.size() <= 64 &&
+        data.lastSeenAt is timestamp &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    match /admins/{userId} {
+      allow get: if isVerifiedUser() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isBootstrappedAdmin();
+      allow create: if isAdmin() &&
+        isValidId(userId) &&
+        isValidAdminUser(incoming(), userId) &&
+        incoming().grantedBy == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isBootstrappedAdmin() && isValidId(userId) && userId != request.auth.uid;
+    }
+
+    match /devices/{deviceId} {
+      allow get: if isValidId(deviceId) && deviceId.size() <= 64;
+      allow list: if request.query.limit is int && request.query.limit > 0 && request.query.limit <= 100;
+
+      allow create: if isValidId(deviceId) &&
+        deviceId.size() <= 64 &&
+        isValidClassroomDevice(incoming()) &&
+        incoming().deviceId == deviceId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        incoming().lastSeenAt == request.time &&
+        incoming().remoteQuestionIndex == -1 &&
+        incoming().remoteQuestionSeq == 0 &&
+        incoming().remoteLocked == false &&
+        incoming().remoteLockOverrideSeq == 0 &&
+        incoming().remoteSpeechText == '' &&
+        incoming().remoteSpeechSeq == 0 &&
+        incoming().remoteSettingsSeq == 0;
+
+      allow update: if isValidId(deviceId) &&
+        deviceId.size() <= 64 &&
+        isValidClassroomDevice(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().deviceId == existing().deviceId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          // Action: Presenter remote command (assign number, set question, lock/unlock, speech, settings)
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'deviceNumber',
+            'deviceName',
+            'remoteCommandId',
+            'remoteQuestionIndex',
+            'remoteQuestionSeq',
+            'remoteLocked',
+            'remoteLockOverrideSeq',
+            'remoteSpeechText',
+            'remoteSpeechSeq',
+            'remoteSettings',
+            'remoteSettingsSeq',
+            'updatedAt'
+          ]) ||
+          // Action: Device live state telemetry and command acknowledgement
+          (
+            incoming().lastSeenAt == request.time &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'deviceNumber',
+              'deviceName',
+              'status',
+              'currentQuestionIndex',
+              'currentQuestionNumber',
+              'currentView',
+              'questionSection',
+              'timerRemainingSec',
+              'timerRunning',
+              'boardLocked',
+              'answersUnlocked',
+              'theme',
+              'zoom',
+              'settingsSnapshot',
+              'lastAckCommandId',
+              'lastSeenAt',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isValidId(deviceId) && deviceId.size() <= 64 && existing().deviceId == deviceId;
+    }
+  }
+}

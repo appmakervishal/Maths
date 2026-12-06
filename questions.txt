@@ -1,0 +1,358 @@
+TOPPER MATHS TEST: QUADRATIC EQUATIONS, ARITHMETIC PROGRESSION, CIRCLES & SURFACE AREA AND VOLUME
+Total Questions: 50 | Blueprint: 13 + 13 + 12 + 12
+Format Note: Options are randomly shuffled; end of every question shows Category & How to Answer.
+==================================================================================
+
+Q1. [Book-Based [1/13]] If the discriminant of the equation 2x² - 7x + k = 0 is 25, then the roots of the equation are
+    a) -3 and -1/2
+    b) 3 and 1/2
+    c) 6 and 1
+    d) 12 and 2
+    --> Category 3(hard) | How to answer: formula, calculation, check
+
+Q2. [Exemplar Pattern [2/13]] The positive value of k for which both the equations x² + kx + 64 = 0 and x² - 8x + k = 0 have real roots is
+    a) k = 8
+    b) k = 32
+    c) k = 4
+    d) k = 16
+    --> Category 3(hard) | How to answer: formula, calculation, check
+
+Q3. [PYQ Pattern [3/13]] The value(s) of k for which the quadratic equation kx(x - 2) + 6 = 0 has two equal real roots is/are
+    a) k = 6 only
+    b) k = 0, 6
+    c) k = 24 only
+    d) k = 0, 24
+    --> Category 3(hard) | How to answer: formula, calculation, check
+
+Q4. [Book-Based [4/13]] The roots of the quadratic equation √2x² + 7x + 5√2 = 0, found by the factorisation method, are
+    a) √2 and 5/√2
+    b) -√2 and -5√2
+    c) -√2 and -5/√2
+    d) √2 and -5/√2
+    --> Category 2(medium) | How to answer: understand, thinking, logic
+
+Q5. [Sample Paper Pattern [5/13]] If α and β are the roots of 6x² - x - 2 = 0 and α > β, then the value of α - β is
+    a) 1/6
+    b) 7/3
+    c) 5/6
+    d) 7/6
+    --> Category 2(medium) | How to answer: understand, thinking, logic
+
+Q6. [Book-Based [6/13]] Using the quadratic formula, the roots of the equation 2x² - 6x + 3 = 0 are
+    a) (-3 ± √3)/2
+    b) (3 ± √3)/2
+    c) (3 ± √3)/4
+    d) (3 ± √15)/2
+    --> Category 2(medium) | How to answer: understand, thinking, logic
+
+Q7. [Book-Based [7/13]] The length of a rectangular plot is 3 m more than twice its breadth. If its area is 90 m², then the perimeter of the plot is
+    a) 42 m
+    b) 21 m
+    c) 51 m
+    d) 36 m
+    --> Category 3(hard) | How to answer: formula, calculation, check
+
+Q8. [PYQ Pattern [8/13]] A train covers 360 km at a uniform speed. If the speed had been 5 km/h more, it would have taken 1 hour less. The original speed of the train is
+    a) 45 km/h
+    b) 36 km/h
+    c) 40 km/h
+    d) 50 km/h
+    --> Category 3(hard) | How to answer: formula, calculation, check
+
+Q9. [Book HOTS [9/13]] The equation (k - 3)x² + 4(k - 3)x + 4 = 0 is a quadratic equation with equal roots. The value(s) of k is/are
+    a) k = 3 only
+    b) k = 4 only
+    c) k = 3, 4
+    d) k = 2 only
+    --> Category 3(hard) | How to answer: formula, calculation, check
+
+Q10. [Assertion-Reason [10/13]] Assertion (A): The equation (x + 1)² = 2x - 5 has no real roots.
+Reason (R): If D < 0, then a quadratic equation has no real roots.
+    a) Both A and R are true and R is correct explanation of A
+    b) Both A and R are true but R is NOT correct explanation of A
+    c) A is true but R is false
+    d) A is false but R is true
+    --> Category 6(assertion-reason) | How to answer: check A, check R, check link
+
+Q11. [Book HOTS [11/13]] If α and β are the roots of 2x² - 5x - 3 = 0, then a quadratic equation whose roots are 1/α and 1/β is
+    a) 3x² - 5x - 2 = 0
+    b) 3x² + 5x + 2 = 0
+    c) 2x² + 5x - 3 = 0
+    d) 3x² + 5x - 2 = 0
+    --> Category 4(HOTS) | How to answer: analyse, eliminate, verify
+
+Q12. [Exemplar Pattern [12/13]] If the roots α and β of x² - 8x + k = 0 satisfy α² + β² = 40, then the value of k is
+    a) k = 24
+    b) k = -12
+    c) k = 12
+    d) k = 52
+    --> Category 4(HOTS) | How to answer: analyse, eliminate, verify
+
+Q13. [Case-Based [13/13]] A rectangular park is 50 m long and 40 m wide. A path of uniform width is built inside it along its boundary, leaving a lawn of area 1200 m² in the middle. Based on above, find the width of the path.
+    a) 10 m
+    b) 5 m
+    c) 40 m
+    d) 8 m
+    --> Category 7(case-based) | How to answer: read case, apply formula
+
+Q14. [Book-Based [1/13]] The 11th term of an AP is 38 and its 16th term is 73. The 31st term of this AP is
+    a) 178
+    b) 185
+    c) 171
+    d) 242
+    --> Category 2(medium) | How to answer: understand, thinking, logic
+
+Q15. [PYQ Pattern [2/13]] Which term of the AP 3, 15, 27, 39, ... will be 132 more than its 54th term?
+    a) 64th term
+    b) 66th term
+    c) 65th term
+    d) 43rd term
+    --> Category 2(medium) | How to answer: understand, thinking, logic
+
+Q16. [Book-Based [3/13]] The number of three-digit natural numbers which are divisible by 7 is
+    a) 127
+    b) 129
+    c) 142
+    d) 128
+    --> Category 2(medium) | How to answer: understand, thinking, logic
+
+Q17. [Exemplar Pattern [4/13]] The common difference of an AP is 7 and its 22nd term is 149. The sum of its first 22 terms is
+    a) 1639
+    b) 1661
+    c) 3322
+    d) 1738
+    --> Category 2(medium) | How to answer: understand, thinking, logic
+
+Q18. [PYQ Pattern [5/13]] If the sum of the first 7 terms of an AP is 49 and that of the first 17 terms is 289, then the sum of its first 25 terms is
+    a) 576
+    b) 676
+    c) 1250
+    d) 625
+    --> Category 3(hard) | How to answer: formula, calculation, check
+
+Q19. [Book-Based [6/13]] The sum of all multiples of 8 lying between 100 and 500 is
+    a) 15000
+    b) 14700
+    c) 15300
+    d) 30000
+    --> Category 3(hard) | How to answer: formula, calculation, check
+
+Q20. [Sample Paper Pattern [7/13]] Meena saves ₹32 in the first month, ₹36 in the second month, ₹40 in the third month and so on. In how many months will her total savings be ₹2000?
+    a) 20 months
+    b) 40 months
+    c) 25 months
+    d) 32 months
+    --> Category 3(hard) | How to answer: formula, calculation, check
+
+Q21. [Book-Based [8/13]] An auditorium has 20 rows. The first row has 18 seats and each next row has 3 more seats than the row before it. The total number of seats is
+    a) 960
+    b) 930
+    c) 873
+    d) 1860
+    --> Category 3(hard) | How to answer: formula, calculation, check
+
+Q22. [Exemplar Pattern [9/13]] The first term of an AP is 5, the last term is 45 and the sum of all its terms is 400. The number of terms n and common difference d are
+    a) n = 16, d = 8/3
+    b) n = 16, d = 5/2
+    c) n = 8, d = 40/7
+    d) n = 20, d = 40/19
+    --> Category 3(hard) | How to answer: formula, calculation, check
+
+Q23. [Assertion-Reason [10/13]] Assertion (A): The 10th term from the end of the AP 4, 9, 14, ..., 254 is 204.
+Reason (R): The nth term from the end of an AP with last term l and common difference d is l - (n - 1)d.
+    a) Both A and R are true and R is correct explanation of A
+    b) Both A and R are true but R is NOT correct explanation of A
+    c) A is true but R is false
+    d) A is false but R is true
+    --> Category 6(assertion-reason) | How to answer: check A, check R, check link
+
+Q24. [Book HOTS [11/13]] The sum of the first n terms of an AP is Sn = 3n² + 5n. If its kth term is 164, then the value of k is
+    a) 26
+    b) 28
+    c) 27
+    d) 29
+    --> Category 4(HOTS) | How to answer: analyse, eliminate, verify
+
+Q25. [Exemplar Pattern [12/13]] If 2x, x + 10 and 3x + 2 are three consecutive terms of an AP, then the 10th term of the AP whose first three terms are these is
+    a) 52
+    b) 48
+    c) 44
+    d) 30
+    --> Category 4(HOTS) | How to answer: analyse, eliminate, verify
+
+Q26. [Case-Based [13/13]] A factory increases its production of TV sets uniformly by a fixed number every year. It produced 600 sets in the 3rd year and 700 sets in the 7th year. Based on above, find the total production in the first 7 years.
+    a) 4900 sets
+    b) 4550 sets
+    c) 3675 sets
+    d) 4375 sets
+    --> Category 7(case-based) | How to answer: read case, apply formula
+
+Q27. [Book-Based [1/12]] PQ is a tangent at point P to a circle with centre O. If PR is a chord such that ∠RPQ = 50°, then ∠POR is
+    a) 80°
+    b) 50°
+    c) 100°
+    d) 40°
+    --> Category 2(medium) | How to answer: understand, thinking, logic
+
+Q28. [Exemplar Pattern [2/12]] A circle has radius 7 cm. Points A, B and C are at distances 5 cm, 7 cm and 9 cm from its centre. The total number of tangents that can be drawn to the circle from these three points is
+    a) 2
+    b) 3
+    c) 4
+    d) 6
+    --> Category 2(medium) | How to answer: understand, thinking, logic
+
+Q29. [Book-Based [3/12]] The length of the tangent drawn to a circle from a point 25 cm away from its centre is 24 cm. The diameter of the circle is
+    a) 7 cm
+    b) 28 cm
+    c) 49 cm
+    d) 14 cm
+    --> Category 5(numerical) | How to answer: calculate, check units
+
+Q30. [PYQ Pattern [4/12]] Two concentric circles have radii 17 cm and 8 cm. The length of a chord of the larger circle which touches the smaller circle is
+    a) 30 cm
+    b) 15 cm
+    c) 18 cm
+    d) 25 cm
+    --> Category 5(numerical) | How to answer: calculate, check units
+
+Q31. [PYQ Pattern [5/12]] PA and PB are tangents from an external point P to a circle with centre O. If ∠APB = 70°, then ∠OAB is
+    a) 55°
+    b) 70°
+    c) 35°
+    d) 20°
+    --> Category 2(medium) | How to answer: understand, thinking, logic
+
+Q32. [Book-Based [6/12]] Two tangents to a circle of radius 6 cm are inclined to each other at an angle of 60°. The length of each tangent is
+    a) 6√3 cm
+    b) 2√3 cm
+    c) 4√3 cm
+    d) 3√3 cm
+    --> Category 3(hard) | How to answer: formula, calculation, check
+
+Q33. [Book-Based [7/12]] A quadrilateral ABCD is drawn to circumscribe a circle. If AB = 12 cm, BC = 15 cm and CD = 14 cm, then the length of AD is
+    a) 13 cm
+    b) 11 cm
+    c) 17 cm
+    d) 9 cm
+    --> Category 2(medium) | How to answer: understand, thinking, logic
+
+Q34. [Assertion-Reason [8/12]] Assertion (A): PA and PB are tangents to a circle with PA = 10 cm. A third tangent touching the minor arc AB meets PA at D and PB at E. The perimeter of triangle PDE is 20 cm.
+Reason (R): Two tangents drawn from an external point to a circle are always perpendicular to each other.
+    a) Both A and R are true and R is correct explanation of A
+    b) Both A and R are true but R is NOT correct explanation of A
+    c) A is true but R is false
+    d) A is false but R is true
+    --> Category 6(assertion-reason) | How to answer: check A, check R, check link
+
+Q35. [Book HOTS [9/12]] Triangle ABC circumscribes a circle of radius 4 cm. The circle touches BC at D such that BD = 8 cm and DC = 6 cm. If the area of triangle ABC is 84 cm², then AB and AC are
+    a) AB = 13 cm, AC = 15 cm
+    b) AB = 14 cm, AC = 12 cm
+    c) AB = 16 cm, AC = 14 cm
+    d) AB = 15 cm, AC = 13 cm
+    --> Category 4(HOTS) | How to answer: analyse, eliminate, verify
+
+Q36. [Book HOTS [10/12]] PQ is a chord of length 8 cm of a circle of radius 5 cm. The tangents at P and Q intersect at a point T. The length of TP is
+    a) 10/3 cm
+    b) 20/3 cm
+    c) 15/4 cm
+    d) 25/3 cm
+    --> Category 4(HOTS) | How to answer: analyse, eliminate, verify
+
+Q37. [Case-Based [11/12]] A circular pond with centre O has radius 9 m. A lamp post stands at point P, 15 m from O. Two straight paths PA and PB run from P and touch the pond at A and B. Based on above, find the total length of both paths.
+    a) 24 m
+    b) 12 m
+    c) 18 m
+    d) 36 m
+    --> Category 7(case-based) | How to answer: read case, apply formula
+
+Q38. [Case-Based [12/12]] A circular pond with centre O has radius 9 m. Straight paths PA and PB from a point P, 15 m from O, touch the pond at A and B. Based on above, find the area of quadrilateral OAPB.
+    a) 54 m²
+    b) 135 m²
+    c) 216 m²
+    d) 108 m²
+    --> Category 7(case-based) | How to answer: read case, apply formula
+
+Q39. [Book-Based [1/12]] A toy is a cone of radius 3.5 cm mounted on a hemisphere of the same radius. The total height of the toy is 15.5 cm. Its total surface area is (Use π = 22/7)
+    a) 253.0 cm²
+    b) 214.5 cm²
+    c) 209.0 cm²
+    d) 291.5 cm²
+    --> Category 3(hard) | How to answer: formula, calculation, check
+
+Q40. [Book-Based [2/12]] A cubical block of side 7 cm is surmounted by a hemisphere of the greatest possible diameter. The total surface area of the solid is (Use π = 22/7)
+    a) 371.0 cm²
+    b) 409.5 cm²
+    c) 332.5 cm²
+    d) 255.5 cm²
+    --> Category 2(medium) | How to answer: understand, thinking, logic
+
+Q41. [Exemplar Pattern [3/12]] A metallic sphere of radius 4.2 cm is melted and recast into a cylinder of radius 6 cm. The height of the cylinder is
+    a) 2.744 cm
+    b) 2.058 cm
+    c) 1.372 cm
+    d) 0.686 cm
+    --> Category 3(hard) | How to answer: formula, calculation, check
+
+Q42. [Exemplar Pattern [4/12]] The number of spherical lead shots, each of diameter 4 cm, that can be made from a solid cube of lead of edge 44 cm is (Use π = 22/7)
+    a) 5082
+    b) 3388
+    c) 1694
+    d) 2541
+    --> Category 3(hard) | How to answer: formula, calculation, check
+
+Q43. [PYQ Pattern [5/12]] A wooden article is made by scooping out a hemisphere from each end of a solid cylinder of height 10 cm and base radius 3.5 cm. Its total surface area is (Use π = 22/7)
+    a) 297 cm²
+    b) 374 cm²
+    c) 451 cm²
+    d) 528 cm²
+    --> Category 3(hard) | How to answer: formula, calculation, check
+
+Q44. [Book-Based [6/12]] A solid iron pole is a cylinder of height 220 cm and base diameter 24 cm, surmounted by a cylinder of height 60 cm and radius 8 cm. If 1 cm³ of iron has mass 8 g, the mass of the pole is (Use π = 3.14)
+    a) 892.26 kg
+    b) 795.80 kg
+    c) 111.53 kg
+    d) 3279.67 kg
+    --> Category 3(hard) | How to answer: formula, calculation, check
+
+Q45. [Assertion-Reason [7/12]] Assertion (A): Two cubes, each of volume 64 cm³, are joined end to end. The total surface area of the resulting cuboid is 160 cm².
+Reason (R): The volume of the resulting cuboid is equal to the sum of the volumes of the two cubes.
+    a) Both A and R are true and R is correct explanation of A
+    b) Both A and R are true but R is NOT correct explanation of A
+    c) A is true but R is false
+    d) A is false but R is true
+    --> Category 6(assertion-reason) | How to answer: check A, check R, check link
+
+Q46. [Book HOTS [8/12]] A tent is a cylinder of height 2.1 m and diameter 4 m, surmounted by a cone of the same diameter and slant height 2.8 m. The cost of its canvas at ₹500 per m², if the base is not covered, is (Use π = 22/7)
+    a) ₹28286
+    b) ₹15400
+    c) ₹22000
+    d) ₹30800
+    --> Category 4(HOTS) | How to answer: analyse, eliminate, verify
+
+Q47. [Book HOTS [9/12]] From a solid cylinder of height 2.4 cm and diameter 1.4 cm, a conical cavity of the same height and diameter is hollowed out. The total surface area of the remaining solid is (Use π = 22/7)
+    a) 16.06 cm²
+    b) 19.14 cm²
+    c) 12.10 cm²
+    d) 17.60 cm²
+    --> Category 4(HOTS) | How to answer: analyse, eliminate, verify
+
+Q48. [PYQ Pattern [10/12]] A medicine capsule is a cylinder with a hemisphere stuck to each end. The length of the entire capsule is 14 mm and its diameter is 5 mm. Its surface area is (Use π = 22/7)
+    a) 220.00 mm²
+    b) 298.57 mm²
+    c) 180.71 mm²
+    d) 141.43 mm²
+    --> Category 5(numerical) | How to answer: calculate, check units
+
+Q49. [Case-Based [11/12]] A juice seller uses cylindrical glasses of inner diameter 5 cm and height 10 cm, each having a raised hemispherical portion at the bottom. Based on above, find the actual capacity of one glass. (Use π = 3.14)
+    a) 196.25 cm³
+    b) 228.96 cm³
+    c) 163.54 cm³
+    d) 130.83 cm³
+    --> Category 7(case-based) | How to answer: read case, apply formula
+
+Q50. [Case-Based [12/12]] A juice seller uses cylindrical glasses of inner diameter 5 cm and height 10 cm, each with a raised hemispherical bottom. Based on above, find the total juice needed to fill 120 such glasses completely. (Use π = 3.14)
+    a) 23.550 L
+    b) 15.700 L
+    c) 27.475 L
+    d) 19.625 L
+    --> Category 7(case-based) | How to answer: read case, apply formula

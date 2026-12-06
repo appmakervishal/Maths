@@ -1,0 +1,360 @@
+TOPPER AI TEST: SELF MANAGEMENT SKILLS-II, ICT SKILLS-II & ADVANCED CONCEPTS OF MODELLING IN AI
+Total Questions: 50 | Blueprint: 15 + 15 + 20
+Format Note: Options are randomly shuffled; end of every question shows Category & How to Answer.
+==================================================================================
+
+Q1. [Book-Based [1/15]] A sales executive experiences continuous palpitations, persistent insomnia, and severe irritability due to unachievable quarterly targets and the imminent threat of job termination. Which stress agent is primarily acting on him?
+    a) Mental stress triggered by overwhelming emotional apprehension, financial insecurity, and professional career anxiety
+    b) Physical stress triggered by biological exhaustion, environmental dehydration, and excessive physical manual labour
+    c) Social stress triggered by interpersonal marital disputes, family isolation, and community peer group pressure
+    d) Ecological stress triggered by high urban noise pollution, toxic industrial fumes, and weather temperature fluctuations
+    --> Category 3(hard) | How to answer: understand, application, thinking
+
+Q2. [Book HOTS/LOTS/Reworded/Exemplar [2/15]] Before stepping onto the track for a national championship, an athlete notices a heightened pulse and sharp mental focus that motivates her to surpass her record. Which emotional condition describes this beneficial arousal state?
+    a) Chronic distress that severely impairs cognitive judgment, reduces muscular endurance, and causes immediate panic
+    b) Sensory numbness that prevents neuromuscular coordination, dulls reaction reflexes, and leads to careless technical errors
+    c) Positive eustress that enhances physiological alertness, channels nervous energy, and sharpens performance readiness
+    d) Psychosomatic fatigue that induces muscular stiffness, hampers tactical concentration, and forces premature physical withdrawal
+    --> Category 3(hard) | How to answer: understand, application, logic
+
+Q3. [Case-Based [3/15]] A student feels paralysed by impending board exams. The school counsellor advises daily 20-minute sessions of pranayama, guided mindfulness, and deep abdominal breathing. How does this specific intervention alleviate academic stress?
+    a) It magically eliminates challenging syllabus chapters by stimulating quick photographic memorisation within subconscious faculties
+    b) It activates the parasympathetic nervous system, lowering cardiac rate, blood pressure, and circulating cortisol levels
+    c) It permanently numbs emotional brain centers, preventing students from recognizing legitimate academic deadlines and responsibilities
+    d) It forces the mind into prolonged dreamless sleep, avoiding conscious engagement with pending educational assignments
+    --> Category 3(hard) | How to answer: understand, application, logic
+
+Q4. [Assertion-Reason [4/15]] Assertion (A): High-performing professionals deliberately invest the majority of their time in Quadrant II (Important but Not Urgent) tasks.
+Reason (R): Quadrant II activities focus on proactive planning, skill enhancement, and relationship building, which preemptively minimizes crises.
+    a) Both Assertion (A) and Reason (R) are valid, but Reason (R) is not the correct causal explanation
+    b) Assertion statement (A) is valid and accurate, whereas the stated Reasoning (R) is completely invalid
+    c) Assertion statement (A) is completely invalid, whereas the stated Reasoning (R) is valid and accurate
+    d) Both Assertion (A) and Reason (R) are valid, and Reason (R) provides the correct causal explanation
+    --> Category 3(hard) | How to answer: understand, thinking, logic
+
+Q5. [PYQ [5/15]] The inherent human capability to identify personal strengths and weaknesses, establish self-defined goals, and complete assignments without relying on external supervision is termed:
+    a) Authoritarian obedience enforced through bureaucratic administrative compliance and regulatory statutory penalties
+    b) Independent working ability anchored in self-awareness, personal responsibility, and autonomous self-motivation
+    c) Submissive dependency sustained by frequent supervisor interventions and periodic financial compensation bonuses
+    d) Competitive opportunism focused on surpassing organizational peers without adhering to collaborative professional ethics
+    --> Category 2(medium) | How to answer: recall, understand, application
+
+Q6. [Book-Based [6/15]] Ananya formulates her academic target: 'I will raise my AI score from 72% to 92% by solving three sample papers every Sunday for the next twelve weeks.' Which principle of SMART goal-setting is most prominently displayed?
+    a) It constitutes a Measurable and Time-bound target containing explicit numerical thresholds and a definitive deadline
+    b) It represents an Abstract and Speculative wish that lacks measurable indicators, clear timelines, and operational structure
+    c) It demonstrates a Purely Subjective aspiration that cannot be verified through empirical testing or periodic evaluation
+    d) It reflects an Unrealistic and Ambiguous dream that omits procedural methodology and relies on spontaneous inspiration
+    --> Category 2(medium) | How to answer: understand, application
+
+Q7. [Sample Paper [7/15]] Rishi programs open-source machine learning scripts every weekend purely for the intellectual thrill of discovery, while Sameer writes scripts solely to earn cash prizes in sponsored hackathons. What distinguishes their motivational drivers?
+    a) Rishi is driven by extrinsic prestige incentives, whereas Sameer is propelled by intrinsic artistic curiosity
+    b) Rishi is motivated by passive habitual compliance, whereas Sameer is energized by autonomous creative passion
+    c) Rishi displays surface-level social conformity, whereas Sameer demonstrates deep internal intellectual dedication
+    d) Rishi is propelled by intrinsic motivation stemming from internal joy, whereas Sameer relies on extrinsic motivation
+    --> Category 2(medium) | How to answer: understand, application, logic
+
+Q8. [Book HOTS/LOTS/Reworded/Exemplar [8/15]] A student preparing for competitive tests reports recurring migraines, constant stomach cramps, chronic nail-biting, and severe loss of concentration. Which pair correctly classifies physical and behavioral symptoms of stress?
+    a) Loss of concentration as a behavioral symptom, and constant stomach cramps as an emotional symptom
+    b) Chronic nail-biting as a physical symptom, and recurring migraines as a cognitive stress indicator
+    c) Recurring migraines as a physical symptom, and chronic nail-biting as a behavioral stress symptom
+    d) Frequent emotional outbursts as a physical symptom, and digestive disorders as an environmental effect
+    --> Category 3(hard) | How to answer: understand, application
+
+Q9. [Assertion-Reason [9/15]] Assertion (A): Maintaining long-term academic excellence requires robust self-regulation rather than intermittent bursts of emotional inspiration.
+Reason (R): Self-regulation provides behavioral discipline and systematic habits that sustain effort even when immediate enthusiasm dissipates.
+    a) Assertion statement (A) is valid and accurate, whereas the stated Reasoning (R) is completely invalid
+    b) Both Assertion (A) and Reason (R) are valid, and Reason (R) provides the correct causal explanation
+    c) Both Assertion (A) and Reason (R) are valid, but Reason (R) is not the correct causal explanation
+    d) Assertion statement (A) is completely invalid, whereas the stated Reasoning (R) is valid and accurate
+    --> Category 3(hard) | How to answer: understand, thinking, logic
+
+Q10. [Case-Based [10/15]] Kavita continuously postpones drafting her science symposium paper by cleaning her bookshelf, reorganising computer folders, and responding to casual group texts. In the context of time management, Kavita's behavior illustrates:
+    a) Procrastination driven by task aversion, substituting urgent critical priorities with comfortable low-value activities
+    b) Optimal strategic prioritization allocating maximum cognitive attention to foundational administrative groundwork
+    c) Effective stress reduction through deliberate physical disengagement, enhancing long-term scholastic productivity
+    d) Rigorous execution of Quadrant I emergency tasks, ensuring all trivial workspace clutter is eradicated first
+    --> Category 3(hard) | How to answer: understand, application, logic
+
+Q11. [Book-Based [11/15]] When a team leader accurately perceives her own emotional triggers, regulates impulsive reactions during high-stress conflicts, and maintains constructive optimism, she exhibits high:
+    a) Authoritarian detachment characterized by the total suppression of empathy during corporate negotiations
+    b) Cognitive dissonance characterized by persistent inner conflict between personal ethics and workplace duties
+    c) Intellectual dogmatism characterized by rigid insistence on theoretical models despite contrary feedback
+    d) Emotional intelligence characterized by acute self-awareness, emotional self-regulation, and social maturity
+    --> Category 2(medium) | How to answer: recall, understand
+
+Q12. [PYQ [12/15]] Why do mental health practitioners recommend nature immersion (ecotherapy) and regular physical exercise as scientific techniques for stress management?
+    a) They trigger adrenaline surges that induce permanent euphoric distraction from underlying academic challenges
+    b) They force the human brain to suppress all logical reasoning faculties, preventing realistic future planning
+    c) They stimulate endorphin production, modulate cortisol secretion, and restore exhausted cognitive attention spans
+    d) They replace analytical thinking habits with passive environmental observation, eliminating all ambition
+    --> Category 3(hard) | How to answer: understand, application, thinking
+
+Q13. [Sample Paper [13/15]] Meera attributes her low project score to her own inadequate background research and resolves to improve her reading, whereas Tarun blames biased grading by the evaluators. What cognitive orientation distinguishes Meera?
+    a) An internal locus of control, accepting personal accountability and recognizing the agency of personal effort
+    b) An external locus of control, assuming external deterministic forces dictate all personal achievements
+    c) A fatalistic resignation, believing that individual scholastic dedication produces no discernible impact
+    d) A defensive rationalization, projecting internal intellectual inadequacies onto external academic authorities
+    --> Category 3(hard) | How to answer: understand, application, logic
+
+Q14. [Book HOTS/LOTS/Reworded/Exemplar [14/15]] During the final revision week prior to board examinations, which of the following activities unequivocally belongs to Quadrant IV (Not Urgent and Not Important) of the Eisenhower Time Management Matrix?
+    a) Consulting the subject teacher to clarify confusing numerical questions on the official sample paper
+    b) Binge-watching unboxing videos and browsing short video reels on social platforms for four hours
+    c) Administering prescribed ocular medication and sleeping adequately to prevent severe eye fatigue
+    d) Revising concise summary notes and formula sheets twenty-four hours before entering the exam room
+    --> Category 2(medium) | How to answer: understand, application
+
+Q15. [Case-Based [15/15]] After failing a regional coding contest, Kunal seeks advice to rebuild his self-motivation. According to textbook principles of positive attitude and self-regulation, which recommendation should he explicitly reject?
+    a) Deconstructing the contest problem sets to isolate specific algorithmic weaknesses for targeted practice
+    b) Establishing a daily incremental practice schedule with realistic, time-bound coding challenges
+    c) Associating with disciplined peers who share his constructive passion for software engineering
+    d) Fixating continuously on his humiliation while concluding that innate talent cannot be developed
+    --> Category 2(medium) | How to answer: understand, thinking, logic
+
+Q16. [Book-Based [1/15]] When multiple software processes compete for simultaneous hardware execution, which architectural component of the operating system allocates CPU time slices and manages execution priorities?
+    a) The secondary storage subsystem managing directory tree allocations and sector block read operations
+    b) The processor management subsystem executing CPU scheduling algorithms to allocate execution intervals
+    c) The peripheral device subsystem translating generic user requests into specialized raster scan outputs
+    d) The network transport subsystem formatting application packets into standard physical communication frames
+    --> Category 2(medium) | How to answer: recall, understand
+
+Q17. [Book HOTS/LOTS/Reworded/Exemplar [2/15]] In LibreOffice Calc, cell C1 contains the formula '=$A$1+B1'. If a student copies cell C1 and pastes it into cell D2, what precise formula is evaluated in cell D2?
+    a) =$A$1+C2
+    b) =$B$2+C2
+    c) =$A$2+B2
+    d) =$B$1+C1
+    --> Category 3(hard) | How to answer: application, logic
+
+Q18. [PYQ [3/15]] A student opens an existing document titled 'Science_Notes.odt', modifies several paragraphs, and chooses the 'Save As' command instead of 'Save'. What is the definitive operational result?
+    a) The active application window shuts down immediately without writing modified cache memory to disk
+    b) The original document is permanently overwritten under the same name and path on the storage volume
+    c) A new document file is created with an updated filename or path, leaving the original intact
+    d) The document is automatically converted into an unmodifiable raster graphic image format on disk
+    --> Category 2(medium) | How to answer: understand, application
+
+Q19. [Sample Paper [4/15]] A school clerk must generate personalized hall tickets for 1,200 students using LibreOffice Writer. Which architectural combination of documents is fundamentally required to execute a Mail Merge?
+    a) A formatted presentation slide deck merged with an encrypted operating system system registry file
+    b) A vector illustration banner merged with a compiled machine code dynamic link library archive
+    c) An unformatted plain text log file merged with an audio narration stream stored on optical media
+    d) A main document containing boilerplate text merged with a structured data source holding student records
+    --> Category 2(medium) | How to answer: recall, understand, application
+
+Q20. [Book-Based [5/15]] In presentation software like LibreOffice Impress or PowerPoint, what is the core architectural purpose of customizing the 'Slide Master'?
+    a) It compresses embedded digital video clips into lower resolutions to optimize portable email file sizes
+    b) It enforces global formatting styles, company logos, fonts, and placeholders across all project slides
+    c) It records synchronous presenter audio commentary and calculates automatic slide transition durations
+    d) It converts textual bullet points into interactive database forms for online remote survey collection
+    --> Category 3(hard) | How to answer: understand, application
+
+Q21. [Book HOTS/LOTS/Reworded/Exemplar [6/15]] A spreadsheet contains the following entries across cells A1:A5 -> 15, 0, 25, 'Absent', 30. What numerical values are returned by '=COUNT(A1:A5)' and '=COUNTA(A1:A5)' respectively?
+    a) 4 and 5
+    b) 3 and 4
+    c) 4 and 4
+    d) 3 and 5
+    --> Category 3(hard) | How to answer: application, logic
+
+Q22. [Case-Based [7/15]] A user downloads what appears to be a legitimate utility for extracting ZIP archives. While extracting files, the utility covertly opens an unauthorized remote access port to siphon passwords. This malware is a:
+    a) Self-replicating network worm that propagates independently through router port vulnerabilities without human intervention
+    b) Macro virus that infects spreadsheet templates by injecting destructive automated script routines on startup
+    c) Trojan Horse that masquerades as benign productive software while concealing illicit malicious surveillance functions
+    d) Ransomware payload that immediately encrypts entire hard drive sectors and displays extortion demands
+    --> Category 3(hard) | How to answer: understand, application, logic
+
+Q23. [Assertion-Reason [8/15]] Assertion (A): Enabling Two-Factor Authentication (2FA) on web accounts drastically reduces successful unauthorized intrusions.
+Reason (R): Even if an attacker acquires the primary password, access is blocked without the second dynamic physical verification factor.
+    a) Assertion statement (A) is valid and accurate, whereas the stated Reasoning (R) is completely invalid
+    b) Both Assertion (A) and Reason (R) are valid, but Reason (R) is not the correct causal explanation
+    c) Assertion statement (A) is completely invalid, whereas the stated Reasoning (R) is valid and accurate
+    d) Both Assertion (A) and Reason (R) are valid, and Reason (R) provides the correct causal explanation
+    --> Category 3(hard) | How to answer: understand, thinking, logic
+
+Q24. [Book-Based [9/15]] Which of the following correctly pairs the standard open-source office file extension with its native application and document type?
+    a) '.odp' : LibreOffice Calc spreadsheet template containing automated financial calculation formulas
+    b) '.odt' : LibreOffice Writer word processing document containing styled typography and paragraphs
+    c) '.ods' : LibreOffice Impress multimedia slide deck containing animated slide transitions and artwork
+    d) '.odg' : LibreOffice Base relational database table storing customer relational records and schemas
+    --> Category 2(medium) | How to answer: recall, understand
+
+Q25. [Book HOTS/LOTS/Reworded/Exemplar [10/15]] A project manager must dispatch an official circular to fifty independent subcontractors such that no subcontractor can view or discover the email addresses of the other recipients. Which field must be used?
+    a) The 'Bcc' (Blind Carbon Copy) field, which suppresses recipient addresses from the email message header
+    b) The 'To' field, which openly displays all destination recipient addresses to everyone receiving the transmission
+    c) The 'Cc' (Carbon Copy) field, which distributes carbon copies while leaving all email addresses fully visible
+    d) The 'Subject' field, which encrypts recipient identifiers into searchable metadata tags within the message body
+    --> Category 3(hard) | How to answer: understand, application, logic
+
+Q26. [PYQ [11/15]] Critical mission architectures such as automated antilock braking systems, satellite trajectory controllers, and hospital heart monitors demand an operating system that guarantees response within rigid microsecond deadlines. Which OS is mandatory?
+    a) Single-user command line operating system processing tasks sequentially during overnight batch queues
+    b) Distributed network operating system balancing non-urgent computing jobs across cloud server clusters
+    c) Real-Time Operating System (RTOS) providing deterministic execution within strictly bounded latency deadlines
+    d) Consumer mobile operating system prioritizing interactive UI animations and maximum battery longevity
+    --> Category 3(hard) | How to answer: understand, application
+
+Q27. [Sample Paper [12/15]] An employee receives an urgent email claiming to be from the company IT helpdesk, warning that their account will be deactivated unless they click an embedded link and re-verify their corporate password immediately. This social engineering threat is:
+    a) A Denial-of-Service assault designed to saturate server bandwidth with fraudulent connection packets
+    b) A Phishing attack engineered to harvest confidential authentication credentials through deceptive impersonation
+    c) A Spyware payload operating in the background to log physical keystrokes during offline word processing
+    d) A Man-in-the-Middle network exploit intercepting unencrypted Wi-Fi radio frequencies at public cafeterias
+    --> Category 3(hard) | How to answer: understand, application, logic
+
+Q28. [Book-Based [13/15]] Which of the following online actions contributes directly to an individual's 'Active Digital Footprint' as opposed to their 'Passive Digital Footprint'?
+    a) An internet service provider recording DNS lookup requests generated during ordinary background browsing
+    b) A web server logging visitor IP addresses, browser vendor strings, and geographic location coordinates
+    c) An advertising cookie tracking browsing session durations across third-party e-commerce retail networks
+    d) Publishing a blog post, uploading a video tutorial, and submitting commentary on an educational forum
+    --> Category 2(medium) | How to answer: understand, application
+
+Q29. [Assertion-Reason [14/15]] Assertion (A): Selecting a file in Windows Explorer and executing 'Shift + Delete' removes the file permanently without placing it into the Recycle Bin.
+Reason (R): The 'Shift + Delete' operation bypasses the staging directory, marking the storage sectors as immediately reusable by the file system.
+    a) Both Assertion (A) and Reason (R) are valid, and Reason (R) provides the correct causal explanation
+    b) Both Assertion (A) and Reason (R) are valid, but Reason (R) is not the correct causal explanation
+    c) Assertion statement (A) is valid and accurate, whereas the stated Reasoning (R) is completely invalid
+    d) Assertion statement (A) is completely invalid, whereas the stated Reasoning (R) is valid and accurate
+    --> Category 3(hard) | How to answer: understand, thinking, logic
+
+Q30. [Case-Based [15/15]] In LibreOffice Calc, cell B2 contains the integer 75. A teacher enters the nested logical formula '=IF(B2>=80, \"Grade A\", IF(B2>=70, \"Grade B\", \"Grade C\"))' into cell C2. What exact text will be displayed in cell C2?
+    a) Grade A
+    b) Grade C
+    c) Grade B
+    d) VALUE!
+    --> Category 3(hard) | How to answer: application, logic
+
+Q31. [Book-Based [1/20]] A software firm designs a chatbot. In Architecture 1, programmers write 500 hardcoded IF-ELSE grammatical rules. In Architecture 2, a machine learning model is trained on 40,000 conversational transcripts. Which comparative evaluation is accurate?
+    a) Architecture 1 effortlessly adapts to fresh conversational slang without requiring any manual developer code intervention
+    b) Architecture 1 is a learning-based system with high autonomy, while Architecture 2 is a static rule-based framework
+    c) Architecture 1 is rule-based and brittle to unseen syntax, while Architecture 2 is learning-based and data-adaptive
+    d) Architecture 1 demands massive historical training datasets, while Architecture 2 functions without any training data
+    --> Category 3(hard) | How to answer: understand, application, logic
+
+Q32. [Book HOTS/LOTS/Reworded/Exemplar [2/20]] An autonomous drone learns to maintain balance during turbulent crosswinds by receiving positive numerical points for smooth trajectory and negative penalty points for excessive wobble. Which AI learning paradigm governs this system?
+    a) Supervised classification trained on historical tabular databases of pre-labeled wind patterns
+    b) Unsupervised clustering partitioning aerodynamic turbulence vectors into geometric cluster zones
+    c) Rule-based expert programming relying on rigid look-up tables compiled by aeronautical engineers
+    d) Reinforcement learning where an autonomous agent optimizes policies via environmental rewards and penalties
+    --> Category 3(hard) | How to answer: understand, application, logic
+
+Q33. [Sample Paper [3/20]] Which of the following real-world predictive modelling tasks represents a Regression problem rather than a Classification problem in supervised learning?
+    a) Classifying incoming customer emails into distinct Technical Support, Billing Inquiry, or Sales categories
+    b) Predicting the continuous market selling price of a residential house in lakhs based on floor area
+    c) Determining whether a digital mammography scan reveals a malignant carcinoma or a benign glandular growth
+    d) Filtering financial banking transactions to decide whether an online payment is authentic or fraudulent
+    --> Category 3(hard) | How to answer: understand, application
+
+Q34. [PYQ [4/20]] A retail streaming platform analyzes viewing logs of 500,000 subscribers without any pre-existing tags or demographic categories, successfully organizing users into six distinct consumer cohorts based on watch habits. Which technique was used?
+    a) Unsupervised clustering discovering hidden structural groupings from unannotated behavioral attributes
+    b) Supervised regression predicting continuous monetary subscription spending from monthly viewing hours
+    c) Supervised classification assigning pre-established demographic labels according to training targets
+    d) Rule-based expert inference applying statutory governmental age-rating restrictions across movie titles
+    --> Category 3(hard) | How to answer: understand, application, logic
+
+Q35. [Book-Based [5/20]] In a Decision Tree classifier used for loan eligibility assessment, what do the internal decision nodes, branches, and terminal leaf nodes represent respectively?
+    a) Final credit categories, input training instances, and hidden neural connection weights
+    b) Mathematical activation thresholds, gradient descent vectors, and input data columns
+    c) Continuous regression coefficients, validation loss values, and dataset sample partitions
+    d) Feature attribute tests, conditional test split outcomes, and final predictive class labels
+    --> Category 3(hard) | How to answer: understand, logic
+
+Q36. [Book HOTS/LOTS/Reworded/Exemplar [6/20]] A Decision Tree algorithm is trained without any pruning or depth constraints until every single training example is isolated into its own leaf node. When deployed on unseen real-world data, the model fails miserably. What happened?
+    a) The model underfitted because its architectural complexity was too shallow to represent underlying relationships
+    b) The model achieved optimal inductive bias, proving the unseen evaluation dataset was corrupted during testing
+    c) The model overfitted by memorizing noisy training fluctuations rather than generalizable underlying trends
+    d) The model suffered from mathematical underflow caused by excessive hidden layer matrix multiplications
+    --> Category 3(hard) | How to answer: understand, thinking, logic
+
+Q37. [Book-Based [7/20]] In an Artificial Neural Network (ANN), what fundamental mathematical function do 'weights' and 'biases' execute during the forward propagation calculation at each artificial neuron?
+    a) They eliminate redundant data columns and normalize categorical text strings into binary identifiers
+    b) They calibrate input signal strengths and shift the activation threshold to enable non-linear modeling
+    c) They partition the training dataset into stratified validation folds prior to matrix multiplication
+    d) They record historical training iteration errors to automatically generate graphical loss curves
+    --> Category 3(hard) | How to answer: understand, logic
+
+Q38. [Book HOTS/LOTS/Reworded/Exemplar [8/20]] In an AI airport biometric screener scanning for security threats (Threat = Positive, Clear = Negative), an armed passenger carrying a prohibited weapon is flagged by the AI as completely clean and allowed through. In the Confusion Matrix, this critical error is a:
+    a) True Positive, because the screening apparatus concluded its digital scanning cycle within the expected time
+    b) False Positive (Type I error), because an innocent unarmed traveler was unnecessarily detained by guards
+    c) True Negative, because the system successfully avoided raising an inconvenient false alarm for passengers
+    d) False Negative (Type II error), because an actual existing danger was erroneously overlooked by the model
+    --> Category 3(hard) | How to answer: understand, application, logic
+
+Q39. [Case-Based [9/20]] A wildlife monitoring AI model evaluates 100 photographic camera captures to identify endangered leopards. The Confusion Matrix records: True Positives (TP) = 16, True Negatives (TN) = 74, False Positives (FP) = 6, False Negatives (FN) = 4. What is the overall Accuracy of this model?
+    a) 80%
+    b) 84%
+    c) 90%
+    d) 94%
+    --> Category 3(hard) | How to answer: application, logic, numerical
+
+Q40. [Case-Based [10/20]] An automated quality control vision model on an industrial assembly line inspects circuit boards for microscopic solder defects. The Confusion Matrix is: TP = 45, FP = 15, FN = 5, TN = 135. What is the Precision of this defect detection system?
+    a) 60%
+    b) 75%
+    c) 85%
+    d) 90%
+    --> Category 3(hard) | How to answer: application, logic, numerical
+
+Q41. [Case-Based [11/20]] Using the same industrial circuit board inspection metrics (TP = 45, FP = 15, FN = 5, TN = 135), what is the Recall (Sensitivity) achieved by the automated quality model?
+    a) 90%
+    b) 75%
+    c) 80%
+    d) 95%
+    --> Category 3(hard) | How to answer: application, logic, numerical
+
+Q42. [Book HOTS/LOTS/Reworded/Exemplar [12/20]] An AI search engine ranking algorithm achieves a calculated Precision score of 0.60 (60%) and a Recall score of 0.90 (90%) on a benchmark query dataset. What is the resulting F1 Score of this model?
+    a) 0.65
+    b) 0.75
+    c) 0.81
+    d) 0.72
+    --> Category 3(hard) | How to answer: application, logic, numerical
+
+Q43. [Sample Paper [13/20]] In which of the following real-world applications is maximizing Recall vastly more critical than maximizing Precision during AI model evaluation?
+    a) An e-commerce book recommendation widget where suggesting an unwanted title causes trivial browsing distraction
+    b) An early clinical diagnostic tool screening patients for aggressive malignant tumors where missing an illness is fatal
+    c) A spam filtering application where misrouting a legitimate university scholarship acceptance email is unacceptable
+    d) A social media automated photo-tagging utility where erroneously tagging an acquaintance causes mild awkwardness
+    --> Category 3(hard) | How to answer: understand, application, thinking
+
+Q44. [PYQ [14/20]] In which of the following operational deployments is maximizing Precision significantly more essential than maximizing Recall?
+    a) An airport luggage explosive scanner where failing to detect a hidden detonator leads to catastrophic aircraft destruction
+    b) An emergency wildfire detection satellite where overlooking a budding forest ignition allows fire to engulf towns
+    c) An automated email spam filter where misclassifying a legitimate business contract as spam causes major monetary loss
+    d) A contagious epidemic diagnostic test where discharging an undetected infected carrier ignites community outbreaks
+    --> Category 3(hard) | How to answer: understand, application, logic
+
+Q45. [Book HOTS/LOTS/Reworded/Exemplar [15/20]] A fraud detection dataset contains 10,000 transactions, of which only 10 transactions are fraudulent. A naive dummy model blindly classifies every single transaction as 'Legitimate'. What is its Accuracy, and why is this metric deceptive?
+    a) Accuracy is 99.9%, but the metric is deceptive because the model completely failed to identify any actual fraud
+    b) Accuracy is 50.0%, but the metric is deceptive because binary classifications always exhibit equal class distribution
+    c) Accuracy is 10.0%, but the metric is deceptive because false positives were excluded from the mathematical denominator
+    d) Accuracy is 0.1%, but the metric is deceptive because unflagged legitimate payments corrupt the confusion matrix
+    --> Category 3(hard) | How to answer: understand, thinking, logic
+
+Q46. [Assertion-Reason [16/20]] Assertion (A): The F1 Score evaluates models using the harmonic mean of Precision and Recall rather than their simple arithmetic mean.
+Reason (R): The harmonic mean penalizes extreme disparities, preventing a model with virtually zero Recall from achieving an artificially inflated score.
+    a) Assertion statement (A) is valid and accurate, whereas the stated Reasoning (R) is completely invalid
+    b) Both Assertion (A) and Reason (R) are valid, but Reason (R) is not the correct causal explanation
+    c) Assertion statement (A) is completely invalid, whereas the stated Reasoning (R) is valid and accurate
+    d) Both Assertion (A) and Reason (R) are valid, and Reason (R) provides the correct causal explanation
+    --> Category 3(hard) | How to answer: understand, thinking, logic
+
+Q47. [Case-Based [17/20]] A commercial bank operates a credit scoring model. Over three years, customer financial habits shift and economic inflation alters borrowing dynamics. Why does a learning-based model adapt more efficiently than a traditional rule-based system?
+    a) A learning-based model eliminates data storage requirements by caching customer transactions solely in volatile RAM
+    b) A learning-based model can be retrained on fresh transactional data to update its mathematical parameters automatically
+    c) A learning-based model permanently converts dynamic customer records into hardcoded immutable conditional rules
+    d) A learning-based model autonomously alters national economic inflation rates to align with historical predictions
+    --> Category 3(hard) | How to answer: understand, application, logic
+
+Q48. [Book HOTS/LOTS/Reworded/Exemplar [18/20]] A student fits a straight linear line to model a complex aerodynamic phenomenon whose true physical behavior follows a steep cubic curve. The model exhibits high training error and equally high testing error. This failure represents:
+    a) Severe overfitting caused by an overly intricate algorithm memorizing random noise in the training observations
+    b) Optimal generalization characterized by minimal variance and well-balanced parameter convergence across both datasets
+    c) Severe underfitting caused by excessive algorithmic bias because the model is too simplistic to capture reality
+    d) Data leakage caused by test set observations inadvertently contaminating the model during the initial training cycle
+    --> Category 3(hard) | How to answer: understand, thinking, logic
+
+Q49. [Assertion-Reason [19/20]] Assertion (A): An AI machine learning model must never be evaluated exclusively on the exact dataset that was utilized to train it.
+Reason (R): Testing a model on its training data assesses mere pattern memorization rather than its genuine ability to generalize to unseen inputs.
+    a) Assertion statement (A) is completely invalid, whereas the stated Reasoning (R) is valid and accurate
+    b) Both Assertion (A) and Reason (R) are valid, but Reason (R) is not the correct causal explanation
+    c) Assertion statement (A) is valid and accurate, whereas the stated Reasoning (R) is completely invalid
+    d) Both Assertion (A) and Reason (R) are valid, and Reason (R) provides the correct causal explanation
+    --> Category 3(hard) | How to answer: understand, thinking, logic
+
+Q50. [Book HOTS/LOTS/Reworded/Exemplar [20/20]] Consider a Decision Tree trained to classify whether a fruit is an Apple or an Orange based on features 'Colour (Red/Orange)' and 'Surface (Smooth/Rough)'. The Root node tests 'Colour == Red'. If True -> Class: Apple. If False -> Sub-node tests 'Surface == Rough'. If True -> Class: Orange, else Class: Apple. How will the model classify an item with features 'Colour: Orange' and 'Surface: Smooth'?
+    a) Apple
+    b) Orange
+    c) Unknown
+    d) Outlier
+    --> Category 3(hard) | How to answer: application, thinking, logic

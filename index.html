@@ -1,0 +1,1090 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=4.0" />
+    <title>MathTopper: Quadratic, AP, Circles &amp; Surface Area — Smart Board</title>
+    <meta
+      name="description"
+      content="Interactive 50-question Class 10 Maths Smart Board projector and cloud-synced classroom test engine covering Quadratic Equations, Arithmetic Progression, Circles, and Surface Area &amp; Volume."
+    />
+    <meta property="og:title" content="MathTopper: Quadratic, AP, Circles &amp; Surface Area" />
+    <meta
+      property="og:description"
+      content="Smart Board Maths Test Projector converting 50 questions locally into zoomable slide images with real-time Firestore sync."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body data-theme="light">
+    <div id="app" class="app-shell">
+      <!-- 1. macOS Unified Titlebar / Toolbar -->
+      <header class="hud-bar" aria-label="Smart Board Header">
+        <div class="hud-context">
+          <span class="brand-title">Math Test Board</span>
+          <div class="hud-meta-line">
+            <span id="hud-sheet-badge" class="meta-strong tabular-nums">Sheet 01/50</span>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span id="hud-section-badge" class="meta-sec">Book-Based</span>
+            <span class="meta-sep meta-hide-sm" aria-hidden="true">·</span>
+            <span class="context-topic meta-hide-sm">Quadratic, AP, Circles &amp; Surface Area</span>
+          </div>
+        </div>
+
+        <div class="hud-times" aria-label="Schedule and Live Clock">
+          <div class="time-cell">
+            <span class="time-label">Start</span>
+            <span id="hud-start-time" class="time-value tabular-nums">--:--</span>
+          </div>
+          <span class="hud-sep" aria-hidden="true">·</span>
+          <div class="time-cell">
+            <span class="time-label">End</span>
+            <span id="hud-end-time" class="time-value tabular-nums">--:--</span>
+          </div>
+          <span class="hud-sep" aria-hidden="true">·</span>
+          <div class="time-cell time-live">
+            <span class="time-label">Live</span>
+            <span id="hud-live-time" class="time-value tabular-nums">--:--:--</span>
+          </div>
+        </div>
+
+        <div class="hud-actions">
+          <button
+            type="button"
+            id="btn-sync-account"
+            class="hud-btn"
+            title="Device Number &amp; Live Cloud Database Sync"
+          >
+            <span id="sync-btn-label">Dev 1 · Syncing</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-presenter-toggle"
+            class="hud-btn"
+            title="Unlock or Lock Presenter Controls"
+          >
+            <span id="presenter-btn-label">Presenter: Locked</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-open-settings"
+            class="hud-btn hud-btn-primary"
+            title="Timer, Schedule &amp; Board-Lock Settings (Password Protected)"
+          >
+            Settings
+          </button>
+
+          <button
+            type="button"
+            id="btn-theme-toggle"
+            class="hud-btn"
+            title="Toggle Light or Dark Appearance"
+          >
+            <span id="theme-toggle-label">Dark</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-fullscreen"
+            class="hud-btn"
+            title="Toggle Fullscreen Smart-Board Mode"
+          >
+            <span id="fullscreen-label">Full</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 2. Question Presentation Stage -->
+      <main id="stage-question" class="board-stage">
+        <div class="stage-viewport-wrap">
+          <section
+            id="image-viewport"
+            class="image-viewport is-fit"
+            aria-label="Question Sheet Image"
+          >
+            <div id="image-zoom-canvas" class="image-zoom-canvas">
+              <img
+                id="question-slide-img"
+                class="slide-image"
+                alt="Question sheet image"
+                draggable="false"
+              />
+              <div id="image-loading" class="image-loading">
+                Rendering question sheet locally...
+              </div>
+            </div>
+          </section>
+
+          <!-- Floating Touch-Friendly macOS Zoom Controls (100% to 225%) -->
+          <div class="floating-zoom" role="group" aria-label="Sheet Zoom Controls">
+            <button
+              type="button"
+              id="btn-zoom-out"
+              class="float-zoom-btn"
+              title="Zoom Out"
+              aria-label="Zoom Out"
+            >
+              −
+            </button>
+            <button
+              type="button"
+              id="btn-zoom-reset"
+              class="float-zoom-readout tabular-nums"
+              title="Reset to Fit Mode (100%)"
+            >
+              Fit · 100%
+            </button>
+            <button
+              type="button"
+              id="btn-zoom-in"
+              class="float-zoom-btn"
+              title="Zoom In (up to 225%)"
+              aria-label="Zoom In"
+            >
+              +
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Bottom macOS Floating Dock & 50-Ring Progress Strip -->
+        <footer class="bottom-dock">
+          <div class="dock-main-row">
+            <button
+              type="button"
+              id="btn-prev"
+              class="nav-btn nav-btn-secondary"
+              aria-label="Previous Sheet"
+            >
+              ← Previous
+            </button>
+
+            <div class="dock-center-cluster">
+              <!-- Live SVG Rounding Completion Circle (MM:SS) -->
+              <div class="ring-widget" aria-live="polite" title="Remaining Sheet Time">
+                <div class="ring-container" id="ring-container">
+                  <svg class="progress-ring" viewBox="0 0 60 60" aria-hidden="true">
+                    <circle class="ring-track" cx="30" cy="30" r="24" />
+                    <circle id="ring-progress" class="ring-fill" cx="30" cy="30" r="24" />
+                  </svg>
+                  <div class="ring-center">
+                    <span id="ring-mmss" class="ring-mmss tabular-nums">01:15</span>
+                  </div>
+                </div>
+                <div class="ring-meta">
+                  <span id="auto-slide-status" class="auto-status">Auto ON</span>
+                  <span id="q-target-label" class="target-sub tabular-nums">Target 01:15</span>
+                </div>
+              </div>
+
+              <!-- Password-Protected Pause / Resume & 50-Sheet Jump Grid -->
+              <button
+                type="button"
+                id="btn-timer-toggle"
+                class="dock-action-btn"
+                title="Pause or Resume Countdown (Presenter Password)"
+              >
+                <span id="timer-toggle-label">Pause</span>
+              </button>
+
+              <button
+                type="button"
+                id="btn-open-jump"
+                class="dock-action-btn"
+                title="Open 50-Sheet Jump Grid (Presenter Password)"
+              >
+                Jump Grid (50)
+              </button>
+            </div>
+
+            <button
+              type="button"
+              id="btn-next"
+              class="nav-btn nav-btn-primary"
+              aria-label="Next Sheet"
+            >
+              Next →
+            </button>
+          </div>
+
+          <!-- 50-Slide Mini Circular Rings Progress Strip -->
+          <div
+            id="progress-strip"
+            class="progress-strip"
+            aria-label="50 Question Sheets Progress Strip"
+          ></div>
+        </footer>
+      </main>
+
+      <!-- Password Gate View (After Sheet 50 or Answers Locked) -->
+      <section id="stage-gate" class="gate-stage hidden" aria-label="Unlock Answers Gate">
+        <div class="gate-card">
+          <div class="gate-kicker">All 50 Sheets Presented</div>
+          <h2 class="gate-title">Answers Locked — Presenter Verification</h2>
+          <p class="gate-subtitle">
+            Enter either authorized password to unlock the zoomable Answer Key (By Sheet
+            50 cards &amp; Full answers.txt grid).
+          </p>
+
+          <form id="gate-form" class="gate-form" autocomplete="off">
+            <div class="password-field-wrap">
+              <input
+                type="password"
+                id="gate-password-input"
+                class="password-input"
+                placeholder="Enter password..."
+                aria-label="Unlock answers password"
+                required
+              />
+              <button
+                type="button"
+                id="btn-gate-toggle-vis"
+                class="vis-toggle"
+                aria-label="Show or hide password"
+              >
+                Show
+              </button>
+            </div>
+            <label class="inline-check">
+              <input type="checkbox" id="gate-keep-unlocked" class="mac-switch" />
+              <span>Keep presenter controls unlocked for this session</span>
+            </label>
+            <p id="gate-error" class="form-error hidden" role="alert"></p>
+            <div class="gate-actions">
+              <button type="button" id="btn-gate-back" class="nav-btn nav-btn-secondary">
+                ← Back to Sheet 50
+              </button>
+              <button type="submit" class="nav-btn nav-btn-primary">
+                Unlock Answers
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- 6. Zoomable Answers View (answers.txt) -->
+      <section id="stage-answers" class="answers-stage hidden" aria-label="Unlocked Answers View">
+        <div class="answers-toolbar">
+          <div class="answers-title-group">
+            <h2 class="answers-heading">Answer Key (answers.txt)</h2>
+            <span id="answers-summary-meta" class="answers-sub tabular-nums">
+              50 Sheets · Recommended Time
+            </span>
+          </div>
+
+          <div class="answers-actions">
+            <div class="segmented" role="group" aria-label="Answer View Mode">
+              <button type="button" id="btn-ans-mode-cards" class="seg-btn active">
+                By Sheet (50)
+              </button>
+              <button type="button" id="btn-ans-mode-grid" class="seg-btn">
+                Full answers.txt (1–50)
+              </button>
+            </div>
+
+            <!-- Dedicated Answer Zoom Controls (80% to 240%) -->
+            <div class="zoom-group" role="group" aria-label="Answers Zoom Controls">
+              <button
+                type="button"
+                id="btn-ans-zoom-out"
+                class="icon-btn"
+                title="Zoom Out Answers"
+                aria-label="Zoom Out Answers"
+              >
+                −
+              </button>
+              <button
+                type="button"
+                id="btn-ans-zoom-reset"
+                class="zoom-readout tabular-nums"
+                title="Reset Answers Zoom (100%)"
+              >
+                100%
+              </button>
+              <button
+                type="button"
+                id="btn-ans-zoom-in"
+                class="icon-btn"
+                title="Zoom In Answers (up to 240%)"
+                aria-label="Zoom In Answers"
+              >
+                +
+              </button>
+            </div>
+
+            <button type="button" id="btn-ans-back-board" class="hud-btn">
+              Back to Questions
+            </button>
+            <button type="button" id="btn-ans-relock" class="hud-btn hud-btn-danger">
+              Lock Answers
+            </button>
+          </div>
+        </div>
+
+        <div id="ans-scroll-body" class="ans-scroll-body">
+          <!-- Mode A: By Sheet (50) Cards -->
+          <div id="ans-cards-view" class="ans-cards-grid"></div>
+
+          <!-- Mode B: Full answers.txt (1–50) Grid + Strategy -->
+          <div id="ans-full-view" class="hidden">
+            <div id="strategy-strip" class="strategy-strip"></div>
+            <div id="category-summary-strip" class="category-strip"></div>
+            <div id="ans-number-grid" class="ans-number-grid"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Non-Dismissible End-Time / Manual Lock Overlay -->
+    <div
+      id="lock-overlay"
+      class="modal-overlay hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="lock-title"
+    >
+      <div class="modal-card">
+        <div class="gate-kicker">Smart Board Locked</div>
+        <h2 id="lock-title" class="modal-title">Ending Time Reached — Board Locked</h2>
+        <p id="lock-desc" class="modal-desc">
+          The scheduled ending time has been reached. Enter a valid presenter password to
+          unlock the board.
+        </p>
+        <form id="lock-form" class="gate-form" autocomplete="off">
+          <div class="password-field-wrap">
+            <input
+              type="password"
+              id="lock-password-input"
+              class="password-input"
+              placeholder="Enter password to unlock..."
+              aria-label="Unlock board password"
+              required
+            />
+            <button type="button" id="btn-lock-toggle-vis" class="vis-toggle">
+              Show
+            </button>
+          </div>
+          <label class="inline-check">
+            <input type="checkbox" id="lock-keep-unlocked" class="mac-switch" />
+            <span>Keep presenter controls unlocked</span>
+          </label>
+          <p id="lock-error" class="form-error hidden" role="alert"></p>
+          <button type="submit" class="nav-btn nav-btn-primary w-full">
+            Unlock Smart Board
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Presenter Password Prompt Modal -->
+    <div
+      id="auth-modal"
+      class="modal-overlay hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="auth-title"
+    >
+      <div class="modal-card">
+        <div class="gate-kicker">Presenter Verification</div>
+        <h2 id="auth-title" class="modal-title">Enter Presenter Password</h2>
+        <p id="auth-desc" class="modal-desc">
+          Controls, settings, timer pause/resume, and the 50-sheet Jump Grid are
+          protected.
+        </p>
+        <form id="auth-form" class="gate-form" autocomplete="off">
+          <div class="password-field-wrap">
+            <input
+              type="password"
+              id="auth-password-input"
+              class="password-input"
+              placeholder="Enter password..."
+              aria-label="Presenter password"
+              required
+            />
+            <button type="button" id="btn-auth-toggle-vis" class="vis-toggle">
+              Show
+            </button>
+          </div>
+          <label class="inline-check">
+            <input type="checkbox" id="auth-keep-unlocked" class="mac-switch" />
+            <span>Keep presenter controls unlocked</span>
+          </label>
+          <p id="auth-error" class="form-error hidden" role="alert"></p>
+          <div class="gate-actions">
+            <button type="button" id="btn-auth-cancel" class="nav-btn nav-btn-secondary">
+              Cancel
+            </button>
+            <button type="submit" class="nav-btn nav-btn-primary">
+              Verify &amp; Continue
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- 50-Sheet Presenter Jump Grid Modal -->
+    <div
+      id="jump-modal"
+      class="modal-overlay hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="jump-modal-title"
+    >
+      <div class="settings-card jump-modal-card">
+        <div class="settings-header">
+          <div>
+            <div class="gate-kicker">Presenter Navigation</div>
+            <h2 id="jump-modal-title" class="modal-title">50-Sheet Jump Grid</h2>
+          </div>
+          <div class="settings-header-btns">
+            <button type="button" id="btn-jump-open-answers" class="hud-btn hud-btn-primary">
+              Open Answers View
+            </button>
+            <button type="button" id="btn-close-jump" class="hud-btn">
+              Close
+            </button>
+          </div>
+        </div>
+        <div class="jump-modal-body">
+          <div id="jump-modal-grid" class="jump-modal-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Zoomable Sheet + Answer Preview Modal (75% - 250%) -->
+    <div
+      id="answer-preview-modal"
+      class="modal-overlay hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="preview-modal-title"
+    >
+      <div class="preview-card">
+        <div class="preview-header">
+          <div>
+            <span id="preview-kicker" class="gate-kicker">Sheet 01 / 50</span>
+            <h2 id="preview-modal-title" class="preview-title">Sheet &amp; Answer Preview</h2>
+          </div>
+
+          <div class="preview-controls">
+            <div class="zoom-group" role="group" aria-label="Preview Sheet Zoom Controls">
+              <button
+                type="button"
+                id="btn-prev-zoom-out"
+                class="icon-btn"
+                title="Zoom Out (min 75%)"
+              >
+                −
+              </button>
+              <button
+                type="button"
+                id="btn-prev-zoom-reset"
+                class="zoom-readout tabular-nums"
+                title="Fit Preview (100%)"
+              >
+                100%
+              </button>
+              <button
+                type="button"
+                id="btn-prev-zoom-in"
+                class="icon-btn"
+                title="Zoom In (max 250%)"
+              >
+                +
+              </button>
+            </div>
+            <button type="button" id="btn-preview-close" class="hud-btn hud-btn-primary">
+              Close
+            </button>
+          </div>
+        </div>
+
+        <div id="preview-viewport" class="image-viewport is-fit preview-viewport">
+          <div id="preview-zoom-canvas" class="image-zoom-canvas">
+            <img
+              id="preview-slide-img"
+              class="slide-image"
+              alt="Answer sheet preview image"
+              draggable="false"
+            />
+          </div>
+        </div>
+
+        <div class="preview-footer">
+          <button type="button" id="btn-preview-prev" class="nav-btn nav-btn-secondary">
+            ← Previous Sheet
+          </button>
+          <span id="preview-counter" class="footer-status tabular-nums">Sheet 01 / 50</span>
+          <button type="button" id="btn-preview-next" class="nav-btn nav-btn-primary">
+            Next Sheet →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. macOS System Settings Modal (Presenter Only) -->
+    <div
+      id="settings-modal"
+      class="modal-overlay hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="settings-title"
+    >
+      <div id="settings-card" class="settings-card">
+        <div class="settings-header">
+          <div>
+            <div class="gate-kicker">Presenter Settings</div>
+            <h2 id="settings-title" class="modal-title">Smart Board &amp; Test Settings</h2>
+          </div>
+          <div class="settings-header-btns">
+            <button type="button" id="btn-restart-sheet1" class="hud-btn">
+              Restart Sheet 1
+            </button>
+            <button type="button" id="btn-lock-now" class="hud-btn hud-btn-danger">
+              Lock Board Now
+            </button>
+            <button type="button" id="btn-close-settings" class="nav-btn nav-btn-primary">
+              Done
+            </button>
+          </div>
+        </div>
+
+        <div class="settings-body">
+          <!-- Auto-Forward & Sheet Duration -->
+          <section class="settings-section">
+            <h3 class="settings-sec-title">Auto-Forward &amp; Sheet Duration</h3>
+
+            <label class="toggle-row">
+              <span>Auto-Forward Slides ON/OFF when completion circle finishes</span>
+              <input type="checkbox" id="set-auto-forward" class="mac-switch" />
+            </label>
+
+            <div class="field-group">
+              <span class="field-label">Duration Mode</span>
+              <div class="segmented">
+                <button type="button" id="set-mode-answers" class="seg-btn active">
+                  Per answers.txt (65s–105s)
+                </button>
+                <button type="button" id="set-mode-standard" class="seg-btn">
+                  Standard Sheet Duration (0.5 min steps)
+                </button>
+              </div>
+            </div>
+
+            <div id="standard-duration-wrap" class="field-group hidden">
+              <span class="field-label">Standard Sheet Duration (0.5 min Steps)</span>
+              <div class="stepper-row">
+                <button type="button" id="btn-dur-minus" class="preset-btn">− 0.5 min</button>
+                <span id="standard-dur-readout" class="stepper-value tabular-nums">
+                  3.0 min (180s)
+                </span>
+                <button type="button" id="btn-dur-plus" class="preset-btn">+ 0.5 min</button>
+              </div>
+            </div>
+
+            <div id="answers-scale-wrap" class="field-group">
+              <span class="field-label">Adjust answers.txt Sheet Timing (±0.5 min offset)</span>
+              <div class="stepper-row">
+                <button type="button" id="btn-offset-minus" class="preset-btn">− 0.5 min</button>
+                <span id="answers-offset-readout" class="stepper-value tabular-nums">
+                  +0.0 min (Exact answers.txt)
+                </span>
+                <button type="button" id="btn-offset-plus" class="preset-btn">+ 0.5 min</button>
+                <button type="button" id="btn-offset-reset" class="hud-btn">Exact</button>
+              </div>
+            </div>
+
+            <div class="inline-presets">
+              <button type="button" id="btn-reset-q-timer" class="hud-btn">
+                Reset Current Sheet Timer
+              </button>
+            </div>
+          </section>
+
+          <!-- Schedule: Starting Time & Ending Time Lock -->
+          <section class="settings-section">
+            <h3 class="settings-sec-title">Starting Time &amp; Ending Time Auto-Lock</h3>
+
+            <label class="toggle-row">
+              <span>Auto-Lock entire board when live time reaches Ending Time</span>
+              <input type="checkbox" id="set-end-lock-enabled" class="mac-switch" />
+            </label>
+
+            <div class="two-col">
+              <label class="field-group">
+                <span class="field-label">Starting Time</span>
+                <input type="time" id="set-start-time" class="text-input tabular-nums" />
+              </label>
+
+              <label class="field-group">
+                <span class="field-label">Ending Time</span>
+                <input type="time" id="set-end-time" class="text-input tabular-nums" />
+              </label>
+            </div>
+
+            <div class="inline-presets">
+              <button type="button" id="btn-set-start-now" class="hud-btn">
+                Start = Now
+              </button>
+              <button type="button" class="end-preset-btn" data-mins="15">End +15m</button>
+              <button type="button" class="end-preset-btn" data-mins="45">End +45m</button>
+              <button type="button" class="end-preset-btn" data-mins="70">End +70m</button>
+              <button type="button" class="end-preset-btn" data-mins="90">End +90m</button>
+            </div>
+          </section>
+
+          <!-- Navigation Lock & Presenter Persistence -->
+          <section class="settings-section">
+            <h3 class="settings-sec-title">Presenter Controls &amp; Navigation Lock</h3>
+
+            <label class="toggle-row">
+              <span>Lock Forward / Backward to Presenter Only (prevent student skipping)</span>
+              <input type="checkbox" id="set-presenter-lock" class="mac-switch" />
+            </label>
+
+            <label class="toggle-row">
+              <span>Keep presenter controls unlocked for this session</span>
+              <input type="checkbox" id="set-keep-admin-unlocked" class="mac-switch" />
+            </label>
+          </section>
+
+          <!-- Local Storage & Pre-Render Cache -->
+          <section class="settings-section">
+            <h3 class="settings-sec-title">Offline Cache &amp; Local Sheet Images</h3>
+            <p id="cache-status-text" class="cache-note tabular-nums">
+              Cached in localStorage &amp; Cache API.
+            </p>
+            <div class="inline-presets">
+              <button type="button" id="btn-resync-files" class="hud-btn">
+                Re-Fetch questions.txt &amp; answers.txt
+              </button>
+              <button type="button" id="btn-prerender-all" class="hud-btn">
+                Pre-Render All 50 Sheet Images
+              </button>
+              <button type="button" id="btn-open-answers-admin" class="hud-btn hud-btn-primary">
+                Open Answers View Now
+              </button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Speech Announcement Toast -->
+    <div id="speech-toast" class="speech-toast hidden" role="status" aria-live="polite">
+      <span id="speech-toast-text">Announcement</span>
+    </div>
+
+    <!-- Compact macOS Device Number & Cloud Sync Popover (No Sign-In Needed) -->
+    <div id="sync-popover" class="sync-popover hidden" role="dialog" aria-label="Device Sync Settings">
+      <div class="sync-pop-head">
+        <span id="sync-pop-status" class="sync-pop-email">Cloud Sync Ready</span>
+        <button type="button" id="btn-sync-pop-close" class="admin-mini-btn" aria-label="Close">×</button>
+      </div>
+      <form id="sync-pop-form" class="sync-pop-form">
+        <label class="admin-inline-label" for="sync-pop-devnum">Device #</label>
+        <input
+          type="number"
+          id="sync-pop-devnum"
+          class="admin-input admin-num-input tabular-nums"
+          min="1"
+          max="999"
+          value="1"
+        />
+        <button type="submit" class="admin-mini-btn admin-mini-accent">Save</button>
+      </form>
+      <div class="sync-pop-presets">
+        <button type="button" class="admin-mini-btn sync-quick-num" data-num="1">Device 1</button>
+        <button type="button" class="admin-mini-btn sync-quick-num" data-num="2">Device 2</button>
+        <button type="button" id="btn-sync-reconnect" class="admin-mini-btn">Reconnect</button>
+      </div>
+    </div>
+
+    <!-- Floating Movable Round Admin Button (Visible after Myfriendsare10 unlock) -->
+    <button
+      type="button"
+      id="admin-float-orb"
+      class="admin-float-orb hidden"
+      title="Admin Control Center (Drag anywhere to move, tap to open)"
+      aria-label="Open Floating Admin Control Panel"
+    >
+      <svg
+        class="admin-orb-icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.1"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="3" />
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.4 1.13H21a2 2 0 1 1 0 4h-.09c-.63.11-1.14.53-1.51 1.13Z" />
+      </svg>
+      <span id="admin-orb-badge" class="admin-orb-badge tabular-nums">1</span>
+    </button>
+
+    <!-- macOS Control Center Movable Admin Box -->
+    <aside
+      id="admin-float-box"
+      class="admin-float-box hidden"
+      aria-label="Floating Admin Control Box"
+    >
+      <div id="admin-box-drag-handle" class="admin-box-header" title="Drag to move anywhere">
+        <div class="admin-box-title-wrap">
+          <span class="admin-drag-grip" aria-hidden="true">⋮⋮</span>
+          <div>
+            <div class="admin-box-title">Admin Control Center</div>
+            <div id="admin-box-subtitle" class="admin-box-sub tabular-nums">
+              Device 1 · Cloud Live
+            </div>
+          </div>
+        </div>
+        <div class="admin-box-head-actions">
+          <button
+            type="button"
+            id="btn-admin-toggle-watch"
+            class="admin-mini-btn"
+            title="Open Smartwatch Screen View"
+          >
+            Watch
+          </button>
+          <button
+            type="button"
+            id="btn-admin-close-box"
+            class="admin-mini-btn"
+            title="Minimize to Floating Orb"
+            aria-label="Minimize Admin Box"
+          >
+            ×
+          </button>
+        </div>
+      </div>
+
+      <!-- Compact macOS Segmented Tabs -->
+      <div class="admin-tabs" role="tablist">
+        <button type="button" id="tab-btn-speak" class="admin-tab-btn active" role="tab">
+          Speak
+        </button>
+        <button type="button" id="tab-btn-devices" class="admin-tab-btn" role="tab">
+          Devices
+        </button>
+        <button type="button" id="tab-btn-settings" class="admin-tab-btn" role="tab">
+          Settings
+        </button>
+      </div>
+
+      <div class="admin-box-body">
+        <!-- TAB 1: WEB SPEECH API -->
+        <div id="admin-tab-speak" class="admin-tab-pane">
+          <div class="admin-row-inline">
+            <label class="admin-inline-label" for="speech-target-select">Voice Target</label>
+            <select id="speech-target-select" class="admin-select">
+              <option value="all">Current + All Active Devices</option>
+              <option value="current">Current Device Only</option>
+              <option value="others">Other Active Devices Only</option>
+            </select>
+          </div>
+
+          <div class="speech-grid">
+            <button type="button" class="speech-preset-btn" data-speech="be quiet">
+              Be quiet
+            </button>
+            <button type="button" class="speech-preset-btn" data-speech="stop discussion">
+              Stop discussion
+            </button>
+            <button type="button" class="speech-preset-btn" data-speech="start the test">
+              Start the test
+            </button>
+            <button type="button" class="speech-preset-btn" data-speech="wait a minute">
+              Wait a minute
+            </button>
+            <button type="button" class="speech-preset-btn" data-speech="mam!">
+              Mam!
+            </button>
+            <button type="button" class="speech-preset-btn" data-speech="call Vishal">
+              Call Vishal
+            </button>
+            <button type="button" class="speech-preset-btn" data-speech="call sir">
+              Call Sir
+            </button>
+            <button type="button" class="speech-preset-btn" data-speech="sir pls come here">
+              Sir pls come here
+            </button>
+            <button type="button" class="speech-preset-btn" data-speech="quick up">
+              Quick up
+            </button>
+            <button type="button" class="speech-preset-btn" data-speech="stop writing">
+              Stop writing
+            </button>
+            <button type="button" class="speech-preset-btn" data-speech="do cross correction">
+              Do cross correction
+            </button>
+            <button type="button" class="speech-preset-btn" data-speech="submit the paper">
+              Submit the paper
+            </button>
+          </div>
+
+          <form id="admin-speech-form" class="admin-speech-form">
+            <input
+              type="text"
+              id="admin-speech-input"
+              class="admin-input"
+              maxlength="280"
+              placeholder="Type any dynamic sentence..."
+              aria-label="Dynamic sentence to speak"
+            />
+            <button type="submit" class="admin-mini-btn admin-mini-accent">Speak</button>
+            <button type="button" id="btn-stop-speech" class="admin-mini-btn" title="Stop audio">
+              Stop
+            </button>
+          </form>
+        </div>
+
+        <!-- TAB 2: DEVICES & QUESTION / LOCK REGULATION -->
+        <div id="admin-tab-devices" class="admin-tab-pane hidden">
+          <div class="admin-control-card">
+            <div class="admin-row-inline">
+              <label class="admin-inline-label" for="device-target-select">Target</label>
+              <select id="device-target-select" class="admin-select">
+                <option value="all_others">All Other Devices</option>
+                <option value="num:1">Device 1</option>
+                <option value="num:2">Device 2</option>
+              </select>
+            </div>
+
+            <div class="admin-row-inline">
+              <label class="admin-inline-label" for="admin-set-q-num">Set Q#</label>
+              <div class="admin-q-controls">
+                <input
+                  type="number"
+                  id="admin-set-q-num"
+                  class="admin-input admin-num-input tabular-nums"
+                  min="1"
+                  max="50"
+                  value="1"
+                />
+                <button type="button" id="btn-admin-set-q" class="admin-mini-btn admin-mini-accent">
+                  Set Q#
+                </button>
+                <button
+                  type="button"
+                  id="btn-admin-set-d1"
+                  class="admin-mini-btn"
+                  title="Send Q# to Device 1"
+                >
+                  →D1
+                </button>
+                <button
+                  type="button"
+                  id="btn-admin-set-d2"
+                  class="admin-mini-btn"
+                  title="Send Q# to Device 2"
+                >
+                  →D2
+                </button>
+              </div>
+            </div>
+
+            <div class="admin-btn-strip">
+              <button type="button" id="btn-admin-lock-target" class="admin-mini-btn admin-mini-danger">
+                Lock Target
+              </button>
+              <button type="button" id="btn-admin-unlock-target" class="admin-mini-btn">
+                Unlock Target
+              </button>
+              <button type="button" id="btn-admin-lock-others" class="admin-mini-btn admin-mini-danger">
+                Lock Others
+              </button>
+              <button type="button" id="btn-admin-unlock-others" class="admin-mini-btn">
+                Unlock Others
+              </button>
+              <button type="button" id="btn-admin-clear-db" class="admin-mini-btn admin-mini-danger" title="Delete all device records from Firestore DB">
+                Clear DB
+              </button>
+            </div>
+          </div>
+
+          <div id="admin-devices-list" class="admin-devices-list"></div>
+        </div>
+
+        <!-- TAB 3: CHANGE SETTINGS OF OTHER DEVICES -->
+        <div id="admin-tab-settings" class="admin-tab-pane hidden">
+          <div class="admin-row-inline">
+            <label class="admin-inline-label" for="settings-target-select">Target</label>
+            <select id="settings-target-select" class="admin-select">
+              <option value="all_others">All Other Active Devices</option>
+              <option value="num:1">Device 1</option>
+              <option value="num:2">Device 2</option>
+            </select>
+            <button type="button" id="btn-load-remote-settings" class="admin-mini-btn">
+              Load
+            </button>
+          </div>
+
+          <div class="admin-settings-grid">
+            <label class="admin-check-row">
+              <span>Auto-Forward</span>
+              <input type="checkbox" id="rem-auto-forward" class="mac-switch mac-switch-sm" checked />
+            </label>
+            <label class="admin-check-row">
+              <span>Presenter Nav Lock</span>
+              <input type="checkbox" id="rem-presenter-lock" class="mac-switch mac-switch-sm" />
+            </label>
+            <label class="admin-check-row">
+              <span>Timer Running</span>
+              <input type="checkbox" id="rem-timer-running" class="mac-switch mac-switch-sm" checked />
+            </label>
+            <label class="admin-check-row">
+              <span>Answers Unlocked</span>
+              <input type="checkbox" id="rem-answers-unlocked" class="mac-switch mac-switch-sm" />
+            </label>
+            <label class="admin-check-row">
+              <span>End-Time Auto-Lock</span>
+              <input type="checkbox" id="rem-end-lock" class="mac-switch mac-switch-sm" checked />
+            </label>
+
+            <div class="admin-two-col">
+              <label class="admin-field">
+                <span>Timer Mode</span>
+                <select id="rem-timer-mode" class="admin-select">
+                  <option value="answers">answers.txt</option>
+                  <option value="standard">Standard</option>
+                </select>
+              </label>
+              <label class="admin-field">
+                <span>Theme</span>
+                <select id="rem-theme" class="admin-select">
+                  <option value="light">Light</option>
+                  <option value="dark">Dark</option>
+                </select>
+              </label>
+              <label class="admin-field">
+                <span>Standard Min</span>
+                <input
+                  type="number"
+                  id="rem-std-min"
+                  class="admin-input tabular-nums"
+                  min="0.5"
+                  max="15"
+                  step="0.5"
+                  value="3"
+                />
+              </label>
+              <label class="admin-field">
+                <span>Offset Min</span>
+                <input
+                  type="number"
+                  id="rem-offset-min"
+                  class="admin-input tabular-nums"
+                  min="-1.5"
+                  max="5"
+                  step="0.5"
+                  value="0"
+                />
+              </label>
+              <label class="admin-field">
+                <span>Start Time</span>
+                <input type="time" id="rem-start-time" class="admin-input tabular-nums" />
+              </label>
+              <label class="admin-field">
+                <span>End Time</span>
+                <input type="time" id="rem-end-time" class="admin-input tabular-nums" />
+              </label>
+            </div>
+          </div>
+
+          <div class="admin-btn-strip">
+            <button
+              type="button"
+              id="btn-apply-remote-settings"
+              class="admin-mini-btn admin-mini-accent w-full"
+            >
+              Apply Settings to Target
+            </button>
+            <button type="button" id="btn-apply-remote-all" class="admin-mini-btn w-full">
+              Apply to All Other Devices
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Movable Apple Watch Remote Screen Viewer -->
+    <aside
+      id="smartwatch-float"
+      class="smartwatch-float hidden"
+      aria-label="Smartwatch Device Screen View"
+    >
+      <div class="watch-lug watch-lug-top" aria-hidden="true"></div>
+      <div class="watch-case">
+        <div class="watch-crown" aria-hidden="true"></div>
+        <div class="watch-bezel">
+          <div id="watch-drag-handle" class="watch-topbar" title="Drag smartwatch view anywhere">
+            <div class="watch-title-group">
+              <span id="watch-live-dot" class="watch-dot"></span>
+              <span id="watch-device-label" class="watch-device-label tabular-nums">Dev 1</span>
+            </div>
+            <div id="watch-device-pills" class="watch-device-pills"></div>
+            <button
+              type="button"
+              id="btn-close-watch"
+              class="watch-close-btn"
+              title="Close Smartwatch View"
+              aria-label="Close Smartwatch View"
+            >
+              ×
+            </button>
+          </div>
+
+          <div id="watch-screen" class="watch-screen">
+            <div class="watch-meta-row tabular-nums">
+              <span id="watch-q-badge">Q01/50</span>
+              <span id="watch-timer-badge">01:15</span>
+              <span id="watch-state-badge">LIVE</span>
+            </div>
+
+            <div class="watch-preview-wrap">
+              <img
+                id="watch-slide-img"
+                class="watch-slide-img"
+                alt="Remote device screen preview"
+                draggable="false"
+              />
+              <div id="watch-overlay-state" class="watch-overlay-state hidden">LOCKED</div>
+            </div>
+
+            <div id="watch-section-label" class="watch-section-label">
+              Waiting for active device...
+            </div>
+          </div>
+
+          <div class="watch-actions">
+            <button type="button" id="btn-watch-prev" class="watch-act-btn" title="Previous Q">
+              ◀
+            </button>
+            <button type="button" id="btn-watch-next" class="watch-act-btn" title="Next Q">
+              ▶
+            </button>
+            <button type="button" id="btn-watch-lock" class="watch-act-btn watch-act-lock">
+              Lock
+            </button>
+            <button type="button" id="btn-watch-sync-me" class="watch-act-btn" title="Set to my Q#">
+              Match
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="watch-lug watch-lug-bottom" aria-hidden="true"></div>
+    </aside>
+
+    <script src="./firebase-sync.js" defer></script>
+    <script src="./app.js" defer></script>
+  </body>
+</html>
