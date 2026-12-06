@@ -2,7 +2,7 @@
   'use strict';
 
   const VALID_PASSWORDS = ['Myfriendsare10', 'ceoveride'];
-  const CACHE_NAME = 'math-smartboard-v4';
+  const CACHE_NAME = 'math-smartboard-v5';
   const RING_RADIUS = 24;
   const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
   const THEME_ORDER = ['light', 'dark', 'high-contrast'];
@@ -125,6 +125,11 @@
   let syncConnectionStatus = 'connecting';
   let clearDbConfirmTimer = null;
   let isClosingWebsite = false;
+  let applyingRemoteCommand = false;
+  let adminAutoMode = localStorage.getItem('math_admin_auto_v1') !== '0';
+  let adminMinimized = false;
+  const seenRemoteDeviceIds = new Set();
+  const autoSyncStateMap = new Map();
   let draftSettings = null;
   let activeSettingsTab = 'appearance';
   let audioCtx = null;
@@ -285,6 +290,7 @@
     adminFloatOrb: document.getElementById('admin-float-orb'),
     adminOrbBadge: document.getElementById('admin-orb-badge'),
     speechWheelPopover: document.getElementById('speech-wheel-popover'),
+    wheelDragHandle: document.getElementById('wheel-drag-handle'),
     btnWheelToDial: document.getElementById('btn-wheel-to-dial'),
     btnWheelClose: document.getElementById('btn-wheel-close'),
     wheelSpeechTarget: document.getElementById('wheel-speech-target'),
@@ -299,6 +305,8 @@
     adminFloatBox: document.getElementById('admin-float-box'),
     adminBoxDragHandle: document.getElementById('admin-box-drag-handle'),
     adminBoxSubtitle: document.getElementById('admin-box-subtitle'),
+    btnAdminAuto: document.getElementById('btn-admin-auto'),
+    btnAdminMinimize: document.getElementById('btn-admin-minimize'),
     btnAdminToggleWatch: document.getElementById('btn-admin-toggle-watch'),
     btnAdminCloseBox: document.getElementById('btn-admin-close-box'),
     btnAdminClearDb: document.getElementById('btn-admin-clear-db'),
@@ -1618,6 +1626,9 @@
     lastCountdownSoundKey = '';
     saveState();
     renderAll();
+    if (!applyingRemoteCommand) {
+      runAutonomousSyncPass(true);
+    }
   }
 
   function requestAdminAction(actionFn, title, desc) {
@@ -2439,6 +2450,7 @@
     el.fabSpeedDial?.classList.add('hidden');
     el.adminFloatBox?.classList.add('hidden');
     el.smartwatchFloat?.classList.add('hidden');
+    updateBoardSafeClearance();
   }
 
   function renderAdminOrbVisibility() {
@@ -2450,6 +2462,7 @@
       el.fabSpeedDial?.classList.add('hidden');
       el.adminFloatBox?.classList.add('hidden');
       el.smartwatchFloat?.classList.add('hidden');
+      updateBoardSafeClearance();
     }
     const devices = getCombinedDevicesList();
     const activeCount = devices.filter((d) => isDeviceActive(d)).length || 1;
@@ -2632,32 +2645,34 @@
 
   function applyIncomingRemoteCommand(cmd) {
     if (!cmd) return;
-    if (cmd.commandId) {
-      lastAckCommandId = cmd.commandId;
-    }
-
-    if (cmd.type === 'speak' && cmd.text) {
-      speakTextLocally(cmd.text);
-      return;
-    }
-
-    if (cmd.type === 'setQuestion' && typeof cmd.questionIndex === 'number') {
-      goToQuestion(cmd.questionIndex);
-      publishLiveDeviceState(true);
-      return;
-    }
-
-    if (cmd.type === 'setLock') {
-      state.boardLocked = Boolean(cmd.locked);
-      if (!state.boardLocked) {
-        state.bypassedEndTime = settings.endTime;
+    applyingRemoteCommand = true;
+    try {
+      if (cmd.commandId) {
+        lastAckCommandId = cmd.commandId;
       }
-      saveState();
-      renderHud();
-      renderStageVisibility();
-      publishLiveDeviceState(true);
-      return;
-    }
+
+      if (cmd.type === 'speak' && cmd.text) {
+        speakTextLocally(cmd.text);
+        return;
+      }
+
+      if (cmd.type === 'setQuestion' && typeof cmd.questionIndex === 'number') {
+        goToQuestion(cmd.questionIndex);
+        publishLiveDeviceState(true);
+        return;
+      }
+
+      if (cmd.type === 'setLock') {
+        state.boardLocked = Boolean(cmd.locked);
+        if (!state.boardLocked) {
+          state.bypassedEndTime = settings.endTime;
+        }
+        saveState();
+        renderHud();
+        renderStageVisibility();
+        publishLiveDeviceState(true);
+        return;
+      }
 
     if (cmd.type === 'setSettings' && cmd.settings) {
       const s = cmd.settings;
@@ -2693,6 +2708,9 @@
       saveState();
       renderAll();
       publishLiveDeviceState(true);
+    }
+    } finally {
+      applyingRemoteCommand = false;
     }
   }
 
@@ -2883,11 +2901,11 @@
 
     if (el.adminBoxSubtitle) {
       const modeLabel = ready
-        ? `Cloud Live (${fb.projectId})`
+        ? 'Live'
         : syncConnectionStatus === 'connecting'
-          ? 'Connecting Cloud...'
-          : 'Local Tabs Only';
-      el.adminBoxSubtitle.textContent = `Device ${devNum} · ${modeLabel}`;
+          ? 'Sync'
+          : 'Local';
+      el.adminBoxSubtitle.textContent = `Dev ${devNum} · ${modeLabel}${adminAutoMode ? ' · Auto' : ''}`;
     }
 
     if (el.syncPopStatus && !el.syncPopover?.classList.contains('hidden')) {
@@ -3149,14 +3167,110 @@
     }
   }
 
+  function updateBoardSafeClearance() {
+    const rootStyle = document.documentElement.style;
+    const box = el.adminFloatBox;
+    if (!box || box.classList.contains('hidden') || box.classList.contains('is-minimized') || window.innerWidth < 760) {
+      rootStyle.setProperty('--board-safe-left', '0px');
+      rootStyle.setProperty('--board-safe-right', '0px');
+      return;
+    }
+
+    const rect = box.getBoundingClientRect();
+    if (!rect.width || !rect.height) {
+      rootStyle.setProperty('--board-safe-left', '0px');
+      rootStyle.setProperty('--board-safe-right', '0px');
+      return;
+    }
+
+    const viewportWrapRect = document.querySelector('.stage-viewport-wrap')?.getBoundingClientRect();
+    const overlapsVert = viewportWrapRect
+      ? rect.bottom > viewportWrapRect.top + 4 && rect.top < viewportWrapRect.bottom - 4
+      : true;
+
+    if (!overlapsVert) {
+      rootStyle.setProperty('--board-safe-left', '0px');
+      rootStyle.setProperty('--board-safe-right', '0px');
+      return;
+    }
+
+    const vw = window.innerWidth;
+    const distRight = vw - rect.right;
+    const distLeft = rect.left;
+    const maxSafe = Math.max(0, Math.round(vw * 0.44));
+
+    if (distRight <= 90 && rect.width <= maxSafe) {
+      const safeRight = Math.min(maxSafe, Math.max(0, Math.round(vw - rect.left + 8)));
+      rootStyle.setProperty('--board-safe-right', `${safeRight}px`);
+      rootStyle.setProperty('--board-safe-left', '0px');
+    } else if (distLeft <= 90 && rect.width <= maxSafe) {
+      const safeLeft = Math.min(maxSafe, Math.max(0, Math.round(rect.right + 8)));
+      rootStyle.setProperty('--board-safe-left', `${safeLeft}px`);
+      rootStyle.setProperty('--board-safe-right', '0px');
+    } else {
+      rootStyle.setProperty('--board-safe-left', '0px');
+      rootStyle.setProperty('--board-safe-right', '0px');
+    }
+  }
+
+  function runAutonomousSyncPass(forceBroadcast = false) {
+    if (!adminOrbUnlocked || !adminAutoMode || state.boardLocked || isClosingWebsite) return;
+    const myId = getMyDeviceId();
+    const myNum = getMyDeviceNumber();
+    const now = Date.now();
+    const targetIdx = state.currentIndex;
+    const targetLocked = Boolean(state.boardLocked);
+    const desiredKey = `${targetIdx}_${targetLocked ? 1 : 0}`;
+    const devices = getCombinedDevicesList();
+
+    for (const dev of devices) {
+      if (!dev || dev.deviceId === myId || !isDeviceActive(dev)) continue;
+      const isNewDevice = !seenRemoteDeviceIds.has(dev.deviceId);
+      seenRemoteDeviceIds.add(dev.deviceId);
+      if (!forceBroadcast && !(isNewDevice && myNum === 1)) continue;
+
+      const prev = autoSyncStateMap.get(dev.deviceId);
+      if (prev && prev.key === desiredKey && now - prev.at < 4500) continue;
+
+      if (dev.currentQuestionIndex !== targetIdx) {
+        autoSyncStateMap.set(dev.deviceId, { key: desiredKey, at: now });
+        dispatchQuestionToTargets(`id:${dev.deviceId}`, targetIdx + 1);
+      }
+      if (Boolean(dev.boardLocked) !== targetLocked) {
+        autoSyncStateMap.set(dev.deviceId, { key: desiredKey, at: now });
+        dispatchLockToTargets(`id:${dev.deviceId}`, targetLocked);
+      }
+    }
+  }
+
+  function syncAdminHeaderControls() {
+    if (el.btnAdminAuto) {
+      el.btnAdminAuto.classList.toggle('is-active', adminAutoMode);
+      el.btnAdminAuto.setAttribute('aria-pressed', adminAutoMode ? 'true' : 'false');
+      el.btnAdminAuto.textContent = adminAutoMode ? 'Auto' : 'Manual';
+    }
+    if (el.adminFloatBox) {
+      el.adminFloatBox.classList.toggle('is-minimized', adminMinimized);
+    }
+    if (el.btnAdminMinimize) {
+      el.btnAdminMinimize.textContent = adminMinimized ? '+' : '−';
+      el.btnAdminMinimize.setAttribute('aria-expanded', adminMinimized ? 'false' : 'true');
+      el.btnAdminMinimize.title = adminMinimized ? 'Expand Admin Control' : 'Collapse to mini bar';
+    }
+    renderSyncStatusHud();
+    updateBoardSafeClearance();
+  }
+
   function makeElementResizable(elm, options = {}) {
     if (!elm) return;
     const {
-      minWidth = 220,
-      minHeight = 220,
+      minWidth = 156,
+      minHeight = 112,
       centered = false,
       sizeStorageKey = null,
       posStorageKey = null,
+      onResize = null,
+      onReset = null,
     } = options;
 
     const applyStoredSize = () => {
@@ -3200,6 +3314,7 @@
           }
         }
         if (!centered) clampElementToViewport(elm);
+        onReset?.(elm);
       });
 
       handle.addEventListener('pointerdown', (e) => {
@@ -3215,6 +3330,7 @@
         const origLeft = rect.left;
         const origTop = rect.top;
 
+        document.body.classList.add('is-admin-resizing');
         elm.classList.add('is-user-resized');
         elm.style.width = `${origW}px`;
         elm.style.height = `${origH}px`;
@@ -3278,9 +3394,11 @@
             elm.style.width = `${Math.round(nextW)}px`;
             elm.style.height = `${Math.round(nextH)}px`;
           }
+          onResize?.(elm);
         };
 
         const onEnd = () => {
+          document.body.classList.remove('is-admin-resizing');
           handle.removeEventListener('pointermove', onMove);
           handle.removeEventListener('pointerup', onEnd);
           handle.removeEventListener('pointercancel', onEnd);
@@ -3311,6 +3429,7 @@
               // ignore
             }
           }
+          onResize?.(elm);
         };
 
         handle.addEventListener('pointermove', onMove);
@@ -3533,8 +3652,9 @@
     elm.addEventListener('pointercancel', endDrag);
   }
 
-  function makeFloatingDraggable(elm, handleEl, storageKey, onTap) {
+  function makeFloatingDraggable(elm, handleEl, storageKey, callbacks = {}) {
     if (!elm || !handleEl) return;
+    const opts = typeof callbacks === 'function' ? { onTap: callbacks } : callbacks || {};
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
       if (saved && typeof saved.left === 'number' && typeof saved.top === 'number') {
@@ -3561,6 +3681,7 @@
       }
       dragging = true;
       moved = false;
+      document.body.classList.add('is-admin-resizing');
       const rect = elm.getBoundingClientRect();
       origLeft = rect.left;
       origTop = rect.top;
@@ -3586,11 +3707,13 @@
       const nextTop = Math.max(8, Math.min(maxTop, origTop + dy));
       elm.style.left = `${nextLeft}px`;
       elm.style.top = `${nextTop}px`;
+      opts.onMove?.(elm);
     });
 
     const endDrag = () => {
       if (!dragging) return;
       dragging = false;
+      document.body.classList.remove('is-admin-resizing');
       if (moved) {
         try {
           localStorage.setItem(
@@ -3603,8 +3726,9 @@
         } catch {
           // ignore
         }
-      } else if (onTap) {
-        onTap();
+        opts.onEnd?.(elm);
+      } else if (opts.onTap) {
+        opts.onTap();
       }
     };
 
@@ -3660,7 +3784,12 @@
       if (el.speechDrumList && el.speechDrumList.childElementCount === 0) {
         renderSpeechDrumItems();
       }
-      positionOverlayNearOrb(el.speechWheelPopover, false);
+      clampResizableToViewport(el.speechWheelPopover, 170, 180);
+      if (!el.speechWheelPopover.style.left) {
+        positionOverlayNearOrb(el.speechWheelPopover, false);
+      } else {
+        clampElementToViewport(el.speechWheelPopover);
+      }
       selectDrumIndex(selectedDrumIndex, false);
     }
   }
@@ -3678,13 +3807,14 @@
   function openAdminBoxOnTab(tabName) {
     el.speechWheelPopover?.classList.add('hidden');
     el.fabSpeedDial?.classList.add('hidden');
+    adminMinimized = false;
     el.adminFloatBox?.classList.remove('hidden');
     switchAdminTab(tabName || 'speak');
-    clampResizableToViewport(el.adminFloatBox, 220, 220);
+    clampResizableToViewport(el.adminFloatBox, 156, 112);
     clampElementToViewport(el.adminFloatBox);
     renderAdminDevicesUI();
     populateRemoteSettingsForm(settings);
-    renderSyncStatusHud();
+    syncAdminHeaderControls();
   }
 
   function switchAdminTab(tabName) {
@@ -3706,7 +3836,7 @@
       window.speechSynthesis.getVoices();
     });
 
-    makeThrowableOrb(el.adminFloatOrb, 'bio_orb_pos_v1', {
+    makeThrowableOrb(el.adminFloatOrb, 'bio_orb_pos_v2', {
       onSingleTap: openSpeechWheel,
       onDoubleTap: toggleFabSpeedDial,
       onMove: () => {
@@ -3789,8 +3919,12 @@
       }
     });
 
-    makeFloatingDraggable(el.adminFloatBox, el.adminBoxDragHandle, 'bio_admin_box_pos_v1');
-    makeFloatingDraggable(el.smartwatchFloat, el.watchDragHandle, 'bio_watch_pos_v1');
+    makeFloatingDraggable(el.adminFloatBox, el.adminBoxDragHandle, 'bio_admin_box_pos_v2', {
+      onMove: updateBoardSafeClearance,
+      onEnd: updateBoardSafeClearance,
+    });
+    makeFloatingDraggable(el.speechWheelPopover, el.wheelDragHandle, 'math_wheel_pos_v1');
+    makeFloatingDraggable(el.smartwatchFloat, el.watchDragHandle, 'bio_watch_pos_v2');
 
     makeElementResizable(el.settingsCard, {
       minWidth: 220,
@@ -3800,31 +3934,75 @@
     });
 
     makeElementResizable(el.adminFloatBox, {
-      minWidth: 220,
-      minHeight: 220,
+      minWidth: 156,
+      minHeight: 112,
       centered: false,
-      sizeStorageKey: 'math_admin_box_size_v1',
-      posStorageKey: 'bio_admin_box_pos_v1',
+      sizeStorageKey: 'math_admin_box_size_v2',
+      posStorageKey: 'bio_admin_box_pos_v2',
+      onResize: updateBoardSafeClearance,
+      onReset: updateBoardSafeClearance,
+    });
+
+    makeElementResizable(el.speechWheelPopover, {
+      minWidth: 170,
+      minHeight: 180,
+      centered: false,
+      sizeStorageKey: 'math_wheel_size_v1',
+      posStorageKey: 'math_wheel_pos_v1',
+    });
+
+    makeElementResizable(el.smartwatchFloat, {
+      minWidth: 164,
+      minHeight: 200,
+      centered: false,
+      sizeStorageKey: 'math_watch_size_v1',
+      posStorageKey: 'bio_watch_pos_v2',
     });
 
     window.addEventListener('resize', () => {
       clampElementToViewport(el.adminFloatOrb);
       if (!el.speechWheelPopover?.classList.contains('hidden')) {
-        positionOverlayNearOrb(el.speechWheelPopover, false);
+        clampResizableToViewport(el.speechWheelPopover, 170, 180);
+        clampElementToViewport(el.speechWheelPopover);
       }
       if (!el.fabSpeedDial?.classList.contains('hidden')) {
         positionOverlayNearOrb(el.fabSpeedDial, true);
       }
-      clampResizableToViewport(el.adminFloatBox, 220, 220);
+      clampResizableToViewport(el.adminFloatBox, 156, 112);
       clampElementToViewport(el.adminFloatBox);
+      clampResizableToViewport(el.smartwatchFloat, 164, 200);
       clampElementToViewport(el.smartwatchFloat);
       if (!el.settingsModal?.classList.contains('hidden')) {
         clampResizableToViewport(el.settingsCard, 220, 220);
       }
+      updateBoardSafeClearance();
+    });
+
+    el.btnAdminAuto?.addEventListener('click', () => {
+      adminAutoMode = !adminAutoMode;
+      try {
+        localStorage.setItem('math_admin_auto_v1', adminAutoMode ? '1' : '0');
+      } catch {
+        // ignore
+      }
+      syncAdminHeaderControls();
+      if (adminAutoMode) {
+        runAutonomousSyncPass(true);
+        showSpeechToast('Autonomous Admin Sync ON');
+      } else {
+        showSpeechToast('Manual Admin Mode');
+      }
+    });
+
+    el.btnAdminMinimize?.addEventListener('click', () => {
+      adminMinimized = !adminMinimized;
+      syncAdminHeaderControls();
+      clampElementToViewport(el.adminFloatBox);
     });
 
     el.btnAdminCloseBox?.addEventListener('click', () => {
       el.adminFloatBox.classList.add('hidden');
+      updateBoardSafeClearance();
     });
 
     el.btnAdminToggleWatch?.addEventListener('click', () => {
@@ -3838,6 +4016,8 @@
     el.btnCloseWatch?.addEventListener('click', () => {
       el.smartwatchFloat.classList.add('hidden');
     });
+
+    syncAdminHeaderControls();
 
     el.btnSyncPopClose?.addEventListener('click', () => {
       el.syncPopover?.classList.add('hidden');
@@ -4013,6 +4193,7 @@
         onDevicesList: (list) => {
           remoteDevicesList = list;
           renderAdminDevicesUI();
+          runAutonomousSyncPass(false);
         },
         onSelfNumberChanged: () => {
           renderSyncStatusHud();

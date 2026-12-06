@@ -895,10 +895,10 @@
       role="dialog"
       aria-label="Speak Drum Picker"
     >
-      <div class="wheel-pop-header">
+      <div id="wheel-drag-handle" class="wheel-pop-header" title="Drag to move">
         <div>
-          <div class="wheel-pop-title">Voice Drum Picker</div>
-          <div class="wheel-pop-sub">Strict Male · Clipped Delivery</div>
+          <div class="wheel-pop-title">Voice Drum</div>
+          <div class="wheel-pop-sub">Strict Male</div>
         </div>
         <div class="wheel-pop-head-btns">
           <button type="button" id="btn-wheel-to-dial" class="admin-mini-btn" title="Open Speed Dial">
@@ -997,23 +997,42 @@
       </button>
     </div>
 
-    <!-- macOS Control Center Movable Admin Box -->
+    <!-- Compact Autonomous & Resizable Admin Control Box (Edge-Docked / Non-Disturbing) -->
     <aside
       id="admin-float-box"
       class="admin-float-box hidden"
       aria-label="Floating Admin Control Box"
     >
-      <div id="admin-box-drag-handle" class="admin-box-header" title="Drag to move anywhere">
+      <div id="admin-box-drag-handle" class="admin-box-header" title="Drag to move or edge-dock">
         <div class="admin-box-title-wrap">
           <span class="admin-drag-grip" aria-hidden="true">⋮⋮</span>
           <div>
-            <div class="admin-box-title">Admin Control Center</div>
+            <div class="admin-box-title">Admin</div>
             <div id="admin-box-subtitle" class="admin-box-sub tabular-nums">
-              Device 1 · Cloud Live
+              Dev 1 · Live
             </div>
           </div>
         </div>
         <div class="admin-box-head-actions">
+          <button
+            type="button"
+            id="btn-admin-auto"
+            class="admin-mini-btn admin-auto-btn is-active"
+            aria-pressed="true"
+            title="Autonomous Mode: auto-syncs devices and keeps questions uncovered"
+          >
+            Auto
+          </button>
+          <button
+            type="button"
+            id="btn-admin-minimize"
+            class="admin-mini-btn"
+            aria-expanded="true"
+            title="Collapse to mini bar"
+            aria-label="Collapse or expand Admin Control"
+          >
+            −
+          </button>
           <button
             type="button"
             id="btn-admin-toggle-watch"
@@ -1026,8 +1045,8 @@
             type="button"
             id="btn-admin-close-box"
             class="admin-mini-btn"
-            title="Minimize to Floating Orb"
-            aria-label="Minimize Admin Box"
+            title="Close to Floating Orb"
+            aria-label="Close Admin Box"
           >
             ×
           </button>

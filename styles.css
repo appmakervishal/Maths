@@ -346,6 +346,21 @@ select:focus-visible {
   position: relative;
   display: flex;
   flex-direction: column;
+  padding-left: var(--board-safe-left, 0px);
+  padding-right: var(--board-safe-right, 0px);
+  transition: padding-left 180ms var(--ease-mac), padding-right 180ms var(--ease-mac);
+}
+
+body.is-admin-resizing .stage-viewport-wrap,
+body.is-admin-resizing .floating-zoom {
+  transition: none;
+}
+
+@media (max-width: 759px) {
+  .stage-viewport-wrap {
+    padding-left: 0;
+    padding-right: 0;
+  }
 }
 
 .image-viewport {
@@ -428,7 +443,7 @@ select:focus-visible {
 /* Floating macOS Vibrancy Zoom Controls */
 .floating-zoom {
   position: absolute;
-  right: 16px;
+  right: calc(16px + var(--board-safe-right, 0px));
   bottom: 16px;
   z-index: 15;
   display: inline-flex;
@@ -440,6 +455,13 @@ select:focus-visible {
   border-radius: 12px;
   box-shadow: var(--glass-highlight), var(--shadow-popover);
   overflow: hidden;
+  transition: right 180ms var(--ease-mac);
+}
+
+@media (max-width: 759px) {
+  .floating-zoom {
+    right: 16px;
+  }
 }
 
 .float-zoom-btn {
@@ -2025,19 +2047,19 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
   animation: fadeSlideUp 200ms var(--ease-mac);
 }
 
-/* Floating Throwable Round Admin Orb */
+/* Floating Throwable Round Admin Orb (Compact & Unobtrusive Corner Anchor) */
 .admin-float-orb {
   position: fixed;
-  right: 22px;
-  bottom: 102px;
+  right: 14px;
+  bottom: 14px;
   z-index: 64;
-  width: 58px;
-  height: 58px;
+  width: 44px;
+  height: 44px;
   border-radius: 999px;
   border: 1.5px solid rgba(255, 255, 255, 0.78);
   background: linear-gradient(145deg, var(--mac-blue-top) 0%, var(--mac-blue) 60%, #0051d5 100%);
   color: #ffffff;
-  box-shadow: 0 12px 30px rgba(0, 122, 255, 0.36);
+  box-shadow: 0 8px 22px rgba(0, 122, 255, 0.3);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2045,56 +2067,64 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
   touch-action: none;
   user-select: none;
   padding: 0;
-  transition: transform 160ms var(--ease-mac), box-shadow 180ms ease;
+  opacity: 0.86;
+  transition: transform 160ms var(--ease-mac), box-shadow 180ms ease, opacity 160ms ease;
   animation: orbAmbientHalo 3.2s ease-in-out infinite;
 }
 
 .admin-float-orb:hover {
-  transform: scale(1.06);
+  transform: scale(1.07);
+  opacity: 1;
 }
 
 .admin-float-orb:active,
 .admin-float-orb.is-dragging {
   cursor: grabbing;
   transform: scale(0.95);
+  opacity: 1;
   animation: none;
 }
 
 .admin-float-orb.is-throwing {
   animation: none;
-  box-shadow: 0 16px 36px rgba(0, 122, 255, 0.55);
+  opacity: 1;
+  box-shadow: 0 14px 32px rgba(0, 122, 255, 0.5);
 }
 
 .admin-orb-icon {
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
 }
 
 .admin-orb-badge {
   position: absolute;
-  top: -4px;
-  right: -4px;
-  min-width: 21px;
-  height: 21px;
-  padding: 0 5px;
+  top: -3px;
+  right: -3px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
   border-radius: 999px;
   background-color: var(--text-primary);
   color: var(--bg-surface-solid);
   border: 2px solid var(--bg-surface-solid);
-  font-size: 0.68rem;
+  font-size: 0.62rem;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 
-/* Single-Tap Rotary Selector / Wheel Drum Picker */
+/* Single-Tap Rotary Selector / Wheel Drum Picker (Compact & Resizable) */
 .speech-wheel-popover {
   position: fixed;
   z-index: 65;
-  width: min(310px, calc(100vw - 16px));
-  padding: 12px 13px;
-  border-radius: 18px;
+  width: min(236px, calc(100vw - 16px));
+  min-width: 170px;
+  min-height: 180px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 16px);
+  padding: 9px 10px;
+  border-radius: 15px;
   background-color: var(--bg-surface);
   backdrop-filter: blur(28px) saturate(190%);
   -webkit-backdrop-filter: blur(28px) saturate(190%);
@@ -2102,7 +2132,8 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
   box-shadow: var(--glass-highlight), var(--shadow-popover);
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 6px;
+  overflow: hidden;
   animation: panelPopIn 220ms var(--ease-mac);
 }
 
@@ -2110,19 +2141,27 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.wheel-pop-header:active {
+  cursor: grabbing;
 }
 
 .wheel-pop-title {
   font-family: "Outfit", system-ui, sans-serif;
-  font-size: 0.92rem;
+  font-size: 0.84rem;
   font-weight: 700;
   color: var(--text-primary);
   line-height: 1.15;
 }
 
 .wheel-pop-sub {
-  font-size: 0.68rem;
+  font-size: 0.62rem;
   font-weight: 600;
   color: var(--mac-blue);
 }
@@ -2130,25 +2169,28 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
 .wheel-pop-head-btns {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
 }
 
 .drum-picker-wrap {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 4px;
+  gap: 3px;
+  flex: 1;
+  min-height: 0;
 }
 
 .drum-step-btn {
-  height: 24px;
+  height: 20px;
   border: 1px solid var(--border-hairline);
-  border-radius: 8px;
+  border-radius: 7px;
   background-color: var(--bg-subtle);
   color: var(--text-secondary);
-  font-size: 0.68rem;
+  font-size: 0.62rem;
   font-weight: 700;
   cursor: pointer;
+  flex-shrink: 0;
   transition: background-color 120ms ease, color 120ms ease;
 }
 
@@ -2159,8 +2201,10 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
 
 .drum-viewport {
   position: relative;
-  height: 156px;
-  border-radius: 13px;
+  flex: 1;
+  min-height: 76px;
+  height: 120px;
+  border-radius: 11px;
   border: 1px solid var(--border-strong);
   background-color: var(--bg-surface-solid);
   overflow: hidden;
@@ -2325,33 +2369,52 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
   transform: scale(1.1);
 }
 
-/* macOS Control Center Movable & Resizable Admin Box */
+/* Compact Autonomous & Resizable Admin Box (Edge-Docked / Non-Disturbing) */
 .admin-float-box {
   position: fixed;
-  right: 20px;
-  bottom: 170px;
+  top: 60px;
+  right: 12px;
   z-index: 61;
-  width: 378px;
-  min-width: 220px;
-  min-height: 220px;
+  width: 238px;
+  height: 296px;
+  min-width: 156px;
+  min-height: 112px;
   max-width: calc(100vw - 16px);
-  max-height: min(74dvh, 560px);
+  max-height: calc(100dvh - 16px);
   container-type: inline-size;
   container-name: admin-panel;
   background-color: var(--bg-surface);
   backdrop-filter: blur(28px) saturate(190%);
   -webkit-backdrop-filter: blur(28px) saturate(190%);
   border: 1px solid var(--border-strong);
-  border-radius: 18px;
+  border-radius: 14px;
   box-shadow: var(--glass-highlight), var(--shadow-popover);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  animation: panelPopIn 220ms var(--ease-mac);
+  animation: panelPopIn 200ms var(--ease-mac);
 }
 
 .admin-float-box.is-user-resized {
   max-height: calc(100dvh - 16px);
+}
+
+.admin-float-box.is-minimized {
+  height: auto !important;
+  min-height: 0 !important;
+  width: min(214px, calc(100vw - 16px)) !important;
+  border-radius: 12px;
+}
+
+.admin-float-box.is-minimized .admin-tabs,
+.admin-float-box.is-minimized .admin-box-body,
+.admin-float-box.is-minimized .resize-handle {
+  display: none;
+}
+
+.admin-float-box.is-minimized .admin-box-header {
+  border-bottom: none;
+  padding: 5px 7px;
 }
 
 .admin-box-header {
@@ -2360,8 +2423,8 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 6px 8px;
-  padding: 10px 13px;
+  gap: 4px 6px;
+  padding: 6px 8px;
   background-color: var(--bg-subtle);
   border-bottom: 1px solid var(--border-hairline);
   cursor: grab;
@@ -2376,9 +2439,9 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
 .admin-box-title-wrap {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 5px;
   min-width: 0;
-  flex: 1 1 130px;
+  flex: 1 1 68px;
 }
 
 .admin-box-title-wrap > div {
@@ -2389,16 +2452,16 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
 .admin-drag-grip {
   color: var(--text-muted);
   font-weight: 700;
-  font-size: 0.9rem;
-  letter-spacing: -1px;
+  font-size: 0.78rem;
+  letter-spacing: -1.5px;
   flex-shrink: 0;
 }
 
 .admin-box-title {
   font-family: "Outfit", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  font-size: 0.92rem;
+  font-size: 0.78rem;
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.1;
   color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
@@ -2406,7 +2469,7 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
 }
 
 .admin-box-sub {
-  font-size: 0.68rem;
+  font-size: 0.6rem;
   color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -2416,31 +2479,46 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
 .admin-box-head-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 3px;
   flex-shrink: 0;
+}
+
+.admin-box-head-actions .admin-mini-btn {
+  min-height: 22px;
+  padding: 2px 5px;
+  font-size: 0.64rem;
+  border-radius: 6px;
+}
+
+.admin-auto-btn.is-active {
+  background-color: var(--mac-blue-soft);
+  border-color: var(--mac-blue);
+  color: var(--mac-blue);
+  font-weight: 700;
 }
 
 .admin-tabs {
   flex-shrink: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 3px;
-  padding: 4px;
-  margin: 8px 12px 2px;
-  border-radius: 10px;
+  gap: 2px;
+  padding: 3px;
+  margin: 5px 7px 2px;
+  border-radius: 8px;
   border: 1px solid var(--border-hairline);
   background-color: var(--bg-subtle);
 }
 
 .admin-tab-btn {
-  min-height: 30px;
-  padding: 2px 4px;
+  min-height: 24px;
+  padding: 2px 3px;
   border: none;
-  border-radius: 7px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-secondary);
   font-family: inherit;
-  font-size: 0.76rem;
+  font-size: 0.69rem;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -2451,7 +2529,7 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
 .admin-tab-btn.active {
   background-color: var(--bg-surface-solid);
   color: var(--text-primary);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
 }
 
 .admin-box-body {
@@ -2459,13 +2537,13 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 10px 12px 14px;
+  padding: 7px 8px 10px;
 }
 
 .admin-tab-pane {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 6px;
   min-width: 0;
 }
 
@@ -2474,11 +2552,11 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 6px 8px;
+  gap: 4px 6px;
 }
 
 .admin-inline-label {
-  font-size: 0.72rem;
+  font-size: 0.66rem;
   font-weight: 700;
   color: var(--text-secondary);
   white-space: nowrap;
@@ -2486,43 +2564,43 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
 
 .admin-select,
 .admin-input {
-  min-height: 32px;
-  padding: 4px 8px;
+  min-height: 26px;
+  padding: 3px 6px;
   border: 1px solid var(--border-strong);
-  border-radius: 8px;
+  border-radius: 7px;
   background-color: var(--bg-surface-solid);
   color: var(--text-primary);
   font-family: inherit;
-  font-size: 0.75rem;
+  font-size: 0.69rem;
   min-width: 0;
   max-width: 100%;
-  flex: 1 1 110px;
+  flex: 1 1 88px;
 }
 
 .admin-num-input {
-  max-width: 66px;
-  flex: 0 0 60px;
+  max-width: 52px;
+  flex: 0 0 48px;
   text-align: center;
   font-weight: 700;
 }
 
 .speech-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(98px, 1fr));
-  gap: 5px;
+  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+  gap: 4px;
 }
 
 .speech-preset-btn {
-  min-height: 34px;
-  padding: 5px 6px;
+  min-height: 26px;
+  padding: 3px 5px;
   border: 1px solid var(--border-hairline);
-  border-radius: 8px;
+  border-radius: 7px;
   background-color: var(--bg-control);
   color: var(--text-primary);
   font-family: inherit;
-  font-size: 0.71rem;
+  font-size: 0.65rem;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.15;
   cursor: pointer;
   text-align: center;
   overflow-wrap: anywhere;
@@ -2538,22 +2616,22 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
 }
 
 .admin-speech-form .admin-input {
-  flex: 1 1 130px;
+  flex: 1 1 92px;
 }
 
 .admin-mini-btn {
-  min-height: 30px;
-  padding: 4px 9px;
+  min-height: 25px;
+  padding: 3px 7px;
   border: 1px solid var(--border-strong);
-  border-radius: 8px;
+  border-radius: 7px;
   background-color: var(--bg-surface-solid);
   color: var(--text-primary);
   font-family: inherit;
-  font-size: 0.72rem;
+  font-size: 0.67rem;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -2582,9 +2660,9 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
 .admin-control-card {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 10px;
-  border-radius: 12px;
+  gap: 6px;
+  padding: 7px;
+  border-radius: 10px;
   background-color: var(--bg-control);
   border: 1px solid var(--border-hairline);
   min-width: 0;
@@ -2594,15 +2672,15 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 4px;
-  flex: 1 1 160px;
+  gap: 3px;
+  flex: 1 1 110px;
   justify-content: flex-end;
 }
 
 .admin-btn-strip {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 4px;
 }
 
 .admin-btn-strip .admin-mini-btn {
@@ -2614,16 +2692,16 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
 .admin-devices-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
   min-width: 0;
 }
 
 .admin-device-row {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 9px 10px;
-  border-radius: 11px;
+  gap: 5px;
+  padding: 6px 7px;
+  border-radius: 9px;
   background-color: var(--bg-control);
   border: 1px solid var(--border-hairline);
   min-width: 0;
@@ -2639,17 +2717,17 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 4px 6px;
+  gap: 3px 5px;
 }
 
 .admin-device-name {
-  font-size: 0.78rem;
+  font-size: 0.71rem;
   font-weight: 700;
   color: var(--text-primary);
 }
 
 .admin-device-meta {
-  font-size: 0.69rem;
+  font-size: 0.63rem;
   color: var(--text-secondary);
 }
 
@@ -2657,13 +2735,13 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 3px;
 }
 
 .admin-settings-grid {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 5px;
   min-width: 0;
 }
 
@@ -2671,8 +2749,8 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  font-size: 0.75rem;
+  gap: 6px;
+  font-size: 0.69rem;
   font-weight: 600;
   color: var(--text-secondary);
 }
@@ -2685,8 +2763,8 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
 
 .admin-two-col {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: 5px;
 }
 
 .admin-field {
@@ -2694,24 +2772,24 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  font-size: 0.68rem;
+  font-size: 0.63rem;
   font-weight: 700;
   color: var(--text-muted);
 }
 
-/* Container-Responsive Wrapping for Resized Admin Panel */
-@container admin-panel (max-width: 265px) {
+/* Container-Responsive Wrapping for Ultra-Small to Large Resized Admin Panel */
+@container admin-panel (max-width: 225px) {
   .admin-tabs {
-    grid-template-columns: repeat(auto-fit, minmax(66px, 1fr));
-    margin: 6px 8px 2px;
+    grid-template-columns: repeat(auto-fit, minmax(56px, 1fr));
+    margin: 4px 6px 2px;
   }
 
   .admin-box-body {
-    padding: 8px 8px 12px;
+    padding: 5px 6px 8px;
   }
 
   .speech-grid {
-    grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(62px, 1fr));
   }
 
   .admin-q-controls {
@@ -2719,16 +2797,44 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
   }
 }
 
-@container admin-panel (min-width: 580px) {
+@container admin-panel (max-width: 185px) {
+  .admin-box-header {
+    padding: 5px 6px;
+  }
+
+  .admin-box-title {
+    font-size: 0.72rem;
+  }
+
+  .admin-box-sub {
+    display: none;
+  }
+
+  .admin-tabs {
+    grid-template-columns: 1fr;
+    margin: 4px 5px 2px;
+  }
+
+  .admin-tab-btn {
+    min-height: 21px;
+    font-size: 0.65rem;
+  }
+
+  .admin-two-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+@container admin-panel (min-width: 460px) {
   .admin-devices-list {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 7px;
   }
 
   .admin-tab-pane .admin-btn-strip .w-full {
     width: auto;
-    flex: 1 1 190px;
+    flex: 1 1 170px;
   }
 }
 
@@ -2824,13 +2930,17 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
   border-color: var(--mac-blue);
 }
 
-/* Movable Apple Watch Remote Screen Viewer */
+/* Movable & Resizable Apple Watch Remote Screen Viewer */
 .smartwatch-float {
   position: fixed;
-  left: 20px;
-  bottom: 102px;
+  left: 14px;
+  bottom: 92px;
   z-index: 62;
-  width: 248px;
+  width: 204px;
+  min-width: 164px;
+  min-height: 200px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 16px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2838,12 +2948,13 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
 }
 
 .watch-lug {
-  width: 112px;
-  height: 11px;
+  width: 46%;
+  height: 9px;
   background: linear-gradient(180deg, #3a3a3c, #1c1c1e);
   border-radius: 6px 6px 0 0;
   border: 1px solid #48484a;
   border-bottom: none;
+  flex-shrink: 0;
 }
 
 .watch-lug-bottom {
@@ -2855,11 +2966,15 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
 .watch-case {
   position: relative;
   width: 100%;
-  padding: 7px;
-  border-radius: 36px;
+  flex: 1;
+  min-height: 0;
+  padding: 6px;
+  border-radius: 30px;
   background: linear-gradient(145deg, #2c2c2e, #121214);
   border: 2px solid #48484a;
-  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.38);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.36);
+  display: flex;
+  flex-direction: column;
 }
 
 .watch-crown {
@@ -2874,13 +2989,15 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
 }
 
 .watch-bezel {
-  border-radius: 28px;
+  flex: 1;
+  min-height: 0;
+  border-radius: 24px;
   background-color: #000000;
   color: #f5f5f7;
-  padding: 8px;
+  padding: 6px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
   overflow: hidden;
 }
 
@@ -2965,13 +3082,15 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
 }
 
 .watch-screen {
-  border-radius: 16px;
+  flex: 1;
+  min-height: 0;
+  border-radius: 14px;
   background-color: #1c1c1e;
   border: 1px solid #2c2c2e;
-  padding: 6px;
+  padding: 5px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
 }
 
 .watch-meta-row {
@@ -2986,6 +3105,8 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
 .watch-preview-wrap {
   position: relative;
   width: 100%;
+  flex: 1;
+  min-height: 58px;
   aspect-ratio: 16 / 10;
   border-radius: 10px;
   overflow: hidden;

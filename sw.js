@@ -1,4 +1,4 @@
-const CACHE_NAME = 'math-smartboard-v4';
+const CACHE_NAME = 'math-smartboard-v5';
 const ASSETS = [
   './',
   './index.html',
