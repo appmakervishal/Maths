@@ -81,6 +81,48 @@ body[data-theme="dark"] {
   --shadow-popover: 0 26px 64px rgba(0, 0, 0, 0.6), 0 4px 14px rgba(0, 0, 0, 0.35);
 }
 
+body[data-theme="high-contrast"] {
+  /* High-Contrast Exam Reading Palette (Pure Ink & Chalk) */
+  --bg-desktop: #000000;
+  --bg-canvas: #000000;
+  --bg-surface: #070709;
+  --bg-surface-solid: #000000;
+  --bg-subtle: #141418;
+  --bg-control: #0f0f14;
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  --border-hairline: rgba(255, 255, 255, 0.42);
+  --border-strong: rgba(255, 255, 255, 0.86);
+  --text-primary: #ffffff;
+  --text-secondary: #fef08a;
+  --text-muted: #e2e8f0;
+
+  --mac-blue: #38bdf8;
+  --mac-blue-top: #7dd3fc;
+  --mac-blue-hover: #0ea5e9;
+  --mac-blue-soft: rgba(56, 189, 248, 0.22);
+  --mac-blue-border: #38bdf8;
+
+  --accent: #00ff66;
+  --accent-hover: #00cc52;
+  --accent-soft: rgba(0, 255, 102, 0.18);
+  --accent-border: #00ff66;
+  --mac-green: #00ff66;
+  --mac-green-fill: #00ff66;
+  --warn: #facc15;
+  --danger: #ff4d4d;
+
+  --shadow-window: 0 0 0 1px rgba(255, 255, 255, 0.25);
+  --shadow-popover: 0 16px 40px rgba(0, 0, 0, 0.9), 0 0 0 1.5px rgba(255, 255, 255, 0.72);
+}
+
+body[data-theme="high-contrast"] .hud-btn-primary,
+body[data-theme="high-contrast"] .nav-btn-primary,
+body[data-theme="high-contrast"] .admin-mini-accent,
+body[data-theme="high-contrast"] .jump-tile.is-current {
+  color: #000000;
+  font-weight: 700;
+}
+
 *,
 *::before,
 *::after {
@@ -369,6 +411,11 @@ select:focus-visible {
   box-shadow: var(--shadow-window);
   user-select: none;
   -webkit-user-drag: none;
+  transition: transform 240ms var(--ease-mac), opacity 220ms ease;
+}
+
+.slide-image.is-entering {
+  animation: slideCardIn 280ms var(--ease-mac);
 }
 
 .image-loading {
@@ -548,8 +595,32 @@ select:focus-visible {
   stroke: var(--warn);
 }
 
+.ring-container.is-amber .ring-mmss {
+  color: var(--warn);
+}
+
 .ring-container.is-urgent .ring-fill {
   stroke: var(--danger);
+}
+
+.ring-container.is-urgent .ring-mmss {
+  color: var(--danger);
+}
+
+.ring-widget.is-final-countdown {
+  border-color: var(--danger);
+  background-color: rgba(255, 59, 48, 0.14);
+  box-shadow: 0 0 0 3px rgba(255, 59, 48, 0.22);
+  animation: finalCountdownPulse 520ms ease-in-out infinite alternate;
+}
+
+.ring-container.is-final-countdown .ring-fill {
+  stroke: var(--danger);
+}
+
+.ring-container.is-final-countdown .ring-mmss {
+  color: var(--danger);
+  transform: scale(1.08);
 }
 
 .ring-center {
@@ -564,6 +635,7 @@ select:focus-visible {
   font-size: 0.71rem;
   font-weight: 700;
   color: var(--text-primary);
+  transition: color 180ms ease, transform 180ms var(--ease-mac);
 }
 
 .ring-meta {
@@ -596,7 +668,7 @@ select:focus-visible {
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  transition: transform 140ms var(--ease-mac), background-color 140ms ease;
+  transition: transform 140ms var(--ease-mac), background-color 140ms ease, border-color 140ms ease, box-shadow 180ms ease;
 }
 
 .dock-action-btn:hover {
@@ -605,6 +677,24 @@ select:focus-visible {
 
 .dock-action-btn:active {
   transform: scale(0.97);
+}
+
+.dock-start-btn {
+  border-color: var(--accent-border);
+  background-color: var(--accent-soft);
+  color: var(--mac-green);
+  font-weight: 700;
+}
+
+.dock-start-btn:hover {
+  background-color: var(--accent-soft);
+  filter: brightness(1.06);
+}
+
+.dock-start-btn.is-audio-ready {
+  border-color: var(--mac-blue-border);
+  background-color: var(--mac-blue-soft);
+  color: var(--mac-blue);
 }
 
 /* 101-Slide Mini Circular Rings Strip */
@@ -664,9 +754,10 @@ input[type="checkbox"].mac-switch {
   transition: background-color 200ms var(--ease-mac);
 }
 
-body[data-theme="dark"] input[type="checkbox"].mac-switch {
-  background-color: rgba(120, 120, 128, 0.38);
-  border-color: rgba(255, 255, 255, 0.08);
+body[data-theme="dark"] input[type="checkbox"].mac-switch,
+body[data-theme="high-contrast"] input[type="checkbox"].mac-switch {
+  background-color: rgba(120, 120, 128, 0.42);
+  border-color: rgba(255, 255, 255, 0.35);
 }
 
 input[type="checkbox"].mac-switch::after {
@@ -835,14 +926,23 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
   align-items: center;
   justify-content: center;
   padding: 18px;
+  animation: fadeOverlayIn 180ms ease;
+}
+
+.modal-card,
+.gate-card,
+.preview-card,
+.settings-card {
+  animation: macModalPopIn 240ms var(--ease-mac);
 }
 
 /* Jump Grid & macOS System Settings Modals */
 .settings-card {
   position: relative;
-  width: min(820px, 94vw);
+  width: min(880px, 94vw);
   max-width: calc(100vw - 16px);
-  max-height: 90dvh;
+  height: min(640px, 90dvh);
+  max-height: calc(100dvh - 16px);
   min-width: 220px;
   min-height: 220px;
   container-type: inline-size;
@@ -865,6 +965,8 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
 .jump-modal-card {
   width: 100%;
   max-width: 960px;
+  height: auto;
+  max-height: 88dvh;
   container-type: normal;
 }
 
@@ -875,7 +977,7 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 10px 12px;
-  padding: 16px 22px;
+  padding: 14px 20px;
   border-bottom: 1px solid var(--border-hairline);
   background-color: var(--bg-subtle);
 }
@@ -893,7 +995,87 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
   max-width: 100%;
 }
 
-.settings-body,
+/* Vertical Section Tabs Layout */
+.settings-layout {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: row;
+  overflow: hidden;
+}
+
+.settings-nav {
+  flex: 0 0 212px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 12px;
+  border-right: 1px solid var(--border-hairline);
+  background-color: var(--bg-subtle);
+  overflow-y: auto;
+}
+
+.settings-nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 140ms var(--ease-mac);
+}
+
+.settings-nav-btn:hover {
+  background-color: var(--bg-control);
+  color: var(--text-primary);
+}
+
+.settings-nav-btn.active {
+  background-color: var(--bg-surface-solid);
+  border-color: var(--border-strong);
+  color: var(--mac-blue);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+.settings-nav-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background-color: currentColor;
+  opacity: 0.45;
+  flex-shrink: 0;
+}
+
+.settings-nav-btn.active .settings-nav-dot {
+  opacity: 1;
+}
+
+.settings-content {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 18px 20px;
+}
+
+.settings-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  animation: fadeSlideUp 200ms var(--ease-mac);
+}
+
 .jump-modal-body {
   flex: 1;
   min-height: 0;
@@ -903,6 +1085,154 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
   display: flex;
   flex-direction: column;
   gap: 18px;
+}
+
+/* Visual Theme Cards */
+.theme-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.theme-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 13px;
+  border: 1.5px solid var(--border-hairline);
+  background-color: var(--bg-surface-solid);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 160ms var(--ease-mac), border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.theme-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--mac-blue);
+}
+
+.theme-card.active {
+  border-color: var(--mac-blue);
+  box-shadow: 0 0 0 3px var(--mac-blue-soft);
+}
+
+.theme-card-preview {
+  height: 62px;
+  border-radius: 9px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1px solid rgba(128, 128, 128, 0.25);
+}
+
+.theme-card-preview .tp-bar {
+  height: 7px;
+  width: 45%;
+  border-radius: 4px;
+}
+
+.theme-card-preview .tp-line {
+  height: 6px;
+  border-radius: 4px;
+}
+
+.theme-card-preview .tp-line-lg {
+  width: 88%;
+}
+
+.theme-card-preview .tp-line-sm {
+  width: 66%;
+}
+
+.theme-card-preview .tp-pill {
+  height: 8px;
+  width: 34%;
+  border-radius: 4px;
+}
+
+.theme-prev-light {
+  background: linear-gradient(150deg, #f3f6fb, #ffffff);
+}
+.theme-prev-light .tp-bar { background: #007aff; }
+.theme-prev-light .tp-line { background: #cbd5e1; }
+.theme-prev-light .tp-pill { background: #34c759; }
+
+.theme-prev-dark {
+  background: linear-gradient(150deg, #0d111a, #1c1f26);
+}
+.theme-prev-dark .tp-bar { background: #0a84ff; }
+.theme-prev-dark .tp-line { background: #3b4254; }
+.theme-prev-dark .tp-pill { background: #30d158; }
+
+.theme-prev-hc {
+  background: #000000;
+  border-color: #ffffff;
+}
+.theme-prev-hc .tp-bar { background: #38bdf8; }
+.theme-prev-hc .tp-line { background: #fef08a; }
+.theme-prev-hc .tp-pill { background: #00ff66; }
+
+.theme-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.theme-card-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.theme-card-desc {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+/* Sticky Save Bar */
+.settings-save-bar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--border-hairline);
+  background-color: var(--bg-surface-solid);
+  box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.06);
+}
+
+.settings-dirty-status {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.settings-dirty-status.is-dirty {
+  color: var(--warn);
+}
+
+.settings-dirty-status.is-saved {
+  color: var(--mac-green);
+}
+
+.settings-save-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.settings-save-btn {
+  min-height: 38px;
+  min-width: 124px;
+  padding: 0 16px;
+  font-size: 0.84rem;
 }
 
 .jump-modal-grid {
@@ -1131,14 +1461,38 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
 }
 
 /* Container-Responsive Wrapping for Resized Settings Panel */
-@container settings-panel (max-width: 460px) {
-  .settings-header {
-    padding: 12px 14px;
+@container settings-panel (max-width: 560px) {
+  .settings-layout {
+    flex-direction: column;
   }
 
-  .settings-body {
-    padding: 12px 14px;
-    gap: 12px;
+  .settings-nav {
+    flex: 0 0 auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    border-right: none;
+    border-bottom: 1px solid var(--border-hairline);
+    padding: 8px 10px;
+    gap: 6px;
+  }
+
+  .settings-nav-btn {
+    width: auto;
+    flex: 1 1 115px;
+    min-height: 34px;
+    padding: 5px 9px;
+    font-size: 0.77rem;
+    justify-content: center;
+  }
+}
+
+@container settings-panel (max-width: 440px) {
+  .settings-header {
+    padding: 10px 12px;
+  }
+
+  .settings-content {
+    padding: 12px;
   }
 
   .settings-section {
@@ -1146,24 +1500,29 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
     gap: 10px;
   }
 
-  .two-col {
+  .two-col,
+  .theme-cards-grid {
     grid-template-columns: 1fr;
   }
 
   .settings-header-btns .hud-btn,
   .settings-header-btns .nav-btn {
     flex: 1 1 auto;
-    min-height: 36px;
-    padding: 6px 10px;
-    font-size: 0.78rem;
+    min-height: 34px;
+    padding: 5px 9px;
+    font-size: 0.76rem;
   }
-}
 
-@container settings-panel (min-width: 860px) {
-  .settings-body {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
+  .settings-save-bar {
+    padding: 10px 12px;
+  }
+
+  .settings-save-actions {
+    width: 100%;
+  }
+
+  .settings-save-actions > button {
+    flex: 1 1 auto;
   }
 }
 
@@ -1551,18 +1910,103 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }
 
 /* =========================================================================
-   macOS CONTROL CENTER FLOATING ORB, CONTROL BOX & APPLE WATCH VIEWER
+   KEYFRAME ANIMATIONS
+   ========================================================================= */
+@keyframes fadeOverlayIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes macModalPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideCardIn {
+  from {
+    opacity: 0.35;
+    transform: translateX(18px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes panelPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes fabDialItemIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.84);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes finalCountdownPulse {
+  from {
+    transform: scale(1);
+    box-shadow: 0 0 0 2px rgba(255, 59, 48, 0.25);
+  }
+  to {
+    transform: scale(1.03);
+    box-shadow: 0 0 0 7px rgba(255, 59, 48, 0.48);
+  }
+}
+
+@keyframes orbAmbientHalo {
+  0%, 100% {
+    box-shadow: 0 12px 30px rgba(0, 122, 255, 0.36), 0 0 0 0 rgba(0, 122, 255, 0.28);
+  }
+  50% {
+    box-shadow: 0 14px 34px rgba(0, 122, 255, 0.48), 0 0 0 7px rgba(0, 122, 255, 0);
+  }
+}
+
+/* =========================================================================
+   macOS CONTROL CENTER FLOATING ORB, DRUM PICKER, SPEED DIAL & WATCH
    ========================================================================= */
 .speech-toast {
   position: fixed;
   top: 66px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 65;
+  z-index: 68;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -1578,18 +2022,19 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
   font-weight: 600;
   box-shadow: var(--shadow-popover);
   pointer-events: none;
+  animation: fadeSlideUp 200ms var(--ease-mac);
 }
 
-/* Floating Round Admin Button */
+/* Floating Throwable Round Admin Orb */
 .admin-float-orb {
   position: fixed;
   right: 22px;
   bottom: 102px;
-  z-index: 60;
-  width: 56px;
-  height: 56px;
+  z-index: 64;
+  width: 58px;
+  height: 58px;
   border-radius: 999px;
-  border: 1.5px solid rgba(255, 255, 255, 0.72);
+  border: 1.5px solid rgba(255, 255, 255, 0.78);
   background: linear-gradient(145deg, var(--mac-blue-top) 0%, var(--mac-blue) 60%, #0051d5 100%);
   color: #ffffff;
   box-shadow: 0 12px 30px rgba(0, 122, 255, 0.36);
@@ -1600,12 +2045,24 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
   touch-action: none;
   user-select: none;
   padding: 0;
-  transition: transform 150ms var(--ease-mac);
+  transition: transform 160ms var(--ease-mac), box-shadow 180ms ease;
+  animation: orbAmbientHalo 3.2s ease-in-out infinite;
 }
 
-.admin-float-orb:active {
+.admin-float-orb:hover {
+  transform: scale(1.06);
+}
+
+.admin-float-orb:active,
+.admin-float-orb.is-dragging {
   cursor: grabbing;
   transform: scale(0.95);
+  animation: none;
+}
+
+.admin-float-orb.is-throwing {
+  animation: none;
+  box-shadow: 0 16px 36px rgba(0, 122, 255, 0.55);
 }
 
 .admin-orb-icon {
@@ -1631,6 +2088,243 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
   justify-content: center;
 }
 
+/* Single-Tap Rotary Selector / Wheel Drum Picker */
+.speech-wheel-popover {
+  position: fixed;
+  z-index: 65;
+  width: min(310px, calc(100vw - 16px));
+  padding: 12px 13px;
+  border-radius: 18px;
+  background-color: var(--bg-surface);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--glass-highlight), var(--shadow-popover);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  animation: panelPopIn 220ms var(--ease-mac);
+}
+
+.wheel-pop-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wheel-pop-title {
+  font-family: "Outfit", system-ui, sans-serif;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.15;
+}
+
+.wheel-pop-sub {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--mac-blue);
+}
+
+.wheel-pop-head-btns {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.drum-picker-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+
+.drum-step-btn {
+  height: 24px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 8px;
+  background-color: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.drum-step-btn:hover {
+  background-color: var(--mac-blue-soft);
+  color: var(--mac-blue);
+}
+
+.drum-viewport {
+  position: relative;
+  height: 156px;
+  border-radius: 13px;
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-surface-solid);
+  overflow: hidden;
+  perspective: 600px;
+}
+
+.drum-viewport::before,
+.drum-viewport::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 44px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.drum-viewport::before {
+  top: 0;
+  background: linear-gradient(180deg, var(--bg-surface-solid) 0%, transparent 100%);
+}
+
+.drum-viewport::after {
+  bottom: 0;
+  background: linear-gradient(0deg, var(--bg-surface-solid) 0%, transparent 100%);
+}
+
+.drum-highlight-band {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 50%;
+  height: 36px;
+  transform: translateY(-50%);
+  border-radius: 9px;
+  background-color: var(--mac-blue-soft);
+  border: 1.5px solid var(--mac-blue-border);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.drum-scroll {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  padding: 60px 8px;
+}
+
+.drum-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.drum-item {
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  scroll-snap-align: center;
+  transform: scale(0.88);
+  opacity: 0.56;
+  transition: transform 160ms var(--ease-mac), opacity 160ms ease, color 160ms ease;
+}
+
+.drum-item.is-selected {
+  color: var(--mac-blue);
+  font-weight: 700;
+  font-size: 0.84rem;
+  transform: scale(1);
+  opacity: 1;
+}
+
+.wheel-speak-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Double-Tap FAB Speed Dial */
+.fab-speed-dial {
+  position: fixed;
+  z-index: 65;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: calc(100vw - 16px);
+}
+
+.fab-speed-dial.is-align-left {
+  align-items: flex-start;
+}
+
+.fab-speed-dial.is-align-left .fab-dial-item {
+  flex-direction: row-reverse;
+}
+
+.fab-dial-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  opacity: 0;
+  animation: fabDialItemIn 230ms var(--ease-mac) forwards;
+  animation-delay: calc(var(--dial-i, 0) * 34ms);
+}
+
+.fab-dial-label {
+  padding: 6px 11px;
+  border-radius: 10px;
+  background-color: var(--bg-surface);
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-popover);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 140ms var(--ease-mac);
+}
+
+.fab-dial-chip {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: linear-gradient(145deg, var(--mac-blue-top) 0%, var(--mac-blue) 100%);
+  color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 8px 20px rgba(0, 122, 255, 0.34);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.96rem;
+  font-weight: 700;
+  transition: transform 150ms var(--ease-mac);
+}
+
+.fab-dial-item:hover .fab-dial-label {
+  border-color: var(--mac-blue);
+  color: var(--mac-blue);
+  transform: translateX(-2px);
+}
+
+.fab-dial-item:hover .fab-dial-chip {
+  transform: scale(1.1);
+}
+
 /* macOS Control Center Movable & Resizable Admin Box */
 .admin-float-box {
   position: fixed;
@@ -1653,6 +2347,7 @@ input[type="checkbox"].mac-switch.mac-switch-sm:checked::after {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  animation: panelPopIn 220ms var(--ease-mac);
 }
 
 .admin-float-box.is-user-resized {

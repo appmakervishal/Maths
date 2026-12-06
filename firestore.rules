@@ -292,7 +292,7 @@ service cloud.firestore {
           )
         );
 
-      allow delete: if isValidId(deviceId) && deviceId.size() <= 64 && existing().deviceId == deviceId;
+      allow delete: if isValidId(deviceId) && deviceId.size() <= 64 && (resource == null || existing().deviceId == deviceId);
     }
   }
 }

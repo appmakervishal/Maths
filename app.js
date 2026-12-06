@@ -2,9 +2,24 @@
   'use strict';
 
   const VALID_PASSWORDS = ['Myfriendsare10', 'ceoveride'];
-  const CACHE_NAME = 'math-smartboard-v2';
+  const CACHE_NAME = 'math-smartboard-v4';
   const RING_RADIUS = 24;
   const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+  const THEME_ORDER = ['light', 'dark', 'high-contrast'];
+  const STRICT_WHEEL_PHRASES = [
+    { label: 'Silence. Be quiet.', speech: 'Silence. Be quiet now.' },
+    { label: 'Stop discussion.', speech: 'Stop discussion. Eyes on your sheet.' },
+    { label: 'Start the test.', speech: 'Pens up. Start the test now.' },
+    { label: 'Wait a minute.', speech: 'Hold on. Wait a minute.' },
+    { label: 'Ma’am! Attention.', speech: 'Maam. Attention here.' },
+    { label: 'Call Vishal.', speech: 'Call Vishal. Right now.' },
+    { label: 'Call Sir.', speech: 'Call Sir. Immediately.' },
+    { label: 'Sir, come here.', speech: 'Sir. Please come here now.' },
+    { label: 'Hurry up.', speech: 'Hurry up. Finish fast.' },
+    { label: 'Stop writing.', speech: 'Pens down. Stop writing now.' },
+    { label: 'Cross correction.', speech: 'Start cross correction. Swap papers.' },
+    { label: 'Submit the paper.', speech: 'Time is up. Submit the paper.' },
+  ];
 
   const LS_KEYS = {
     QUESTIONS_RAW: 'math_raw_questions_v1',
@@ -65,6 +80,7 @@
     ansZoom: 1.0, // Answers view zoom: 0.80 to 2.40
     previewZoom: 1.0, // Preview modal zoom: 0.75 to 2.50
     theme: 'light',
+    soundEffectsEnabled: true,
     autoForward: true,
     timerMode: 'answers', // 'answers' | 'standard'
     standardDurationMin: 3.0, // 0.5 min steps
@@ -108,6 +124,13 @@
   let lastPublishAt = 0;
   let syncConnectionStatus = 'connecting';
   let clearDbConfirmTimer = null;
+  let isClosingWebsite = false;
+  let draftSettings = null;
+  let activeSettingsTab = 'appearance';
+  let audioCtx = null;
+  let audioUnlocked = false;
+  let lastCountdownSoundKey = '';
+  let selectedDrumIndex = 0;
 
   let dataset = {
     questions: [],
@@ -143,11 +166,14 @@
 
     btnPrev: document.getElementById('btn-prev'),
     btnNext: document.getElementById('btn-next'),
+    ringWidget: document.getElementById('ring-widget'),
     ringContainer: document.getElementById('ring-container'),
     ringProgress: document.getElementById('ring-progress'),
     ringMmss: document.getElementById('ring-mmss'),
     autoSlideStatus: document.getElementById('auto-slide-status'),
     qTargetLabel: document.getElementById('q-target-label'),
+    btnStartTest: document.getElementById('btn-start-test'),
+    startTestLabel: document.getElementById('start-test-label'),
     btnTimerToggle: document.getElementById('btn-timer-toggle'),
     timerToggleLabel: document.getElementById('timer-toggle-label'),
     btnOpenJump: document.getElementById('btn-open-jump'),
@@ -216,6 +242,11 @@
     btnRestartSheet1: document.getElementById('btn-restart-sheet1'),
     btnLockNow: document.getElementById('btn-lock-now'),
     btnCloseSettings: document.getElementById('btn-close-settings'),
+    setSoundEffects: document.getElementById('set-sound-effects'),
+    btnTestSound: document.getElementById('btn-test-sound'),
+    settingsDirtyStatus: document.getElementById('settings-dirty-status'),
+    btnSettingsDiscard: document.getElementById('btn-settings-discard'),
+    btnSettingsSave: document.getElementById('btn-settings-save'),
     setAutoForward: document.getElementById('set-auto-forward'),
     setModeAnswers: document.getElementById('set-mode-answers'),
     setModeStandard: document.getElementById('set-mode-standard'),
@@ -253,6 +284,18 @@
 
     adminFloatOrb: document.getElementById('admin-float-orb'),
     adminOrbBadge: document.getElementById('admin-orb-badge'),
+    speechWheelPopover: document.getElementById('speech-wheel-popover'),
+    btnWheelToDial: document.getElementById('btn-wheel-to-dial'),
+    btnWheelClose: document.getElementById('btn-wheel-close'),
+    wheelSpeechTarget: document.getElementById('wheel-speech-target'),
+    btnDrumPrev: document.getElementById('btn-drum-prev'),
+    speechDrumList: document.getElementById('speech-drum-list'),
+    btnDrumNext: document.getElementById('btn-drum-next'),
+    btnDrumSpeak: document.getElementById('btn-drum-speak'),
+    btnDrumStop: document.getElementById('btn-drum-stop'),
+    wheelSpeechForm: document.getElementById('wheel-speech-form'),
+    wheelSpeechInput: document.getElementById('wheel-speech-input'),
+    fabSpeedDial: document.getElementById('fab-speed-dial'),
     adminFloatBox: document.getElementById('admin-float-box'),
     adminBoxDragHandle: document.getElementById('admin-box-drag-handle'),
     adminBoxSubtitle: document.getElementById('admin-box-subtitle'),
@@ -538,6 +581,20 @@
   // LOCAL 16:9 SMART BOARD CANVAS-TO-IMAGE RENDERER (1 Question = 1 PNG)
   // =========================================================================
   function getThemePalette(theme) {
+    if (theme === 'high-contrast') {
+      return {
+        bg: '#000000',
+        border: '#ffffff',
+        subtleBg: '#121216',
+        subtleBorder: '#ffffff',
+        textPrimary: '#ffffff',
+        textSecondary: '#fef08a',
+        textMuted: '#e2e8f0',
+        accent: '#00ff66',
+        accentSoft: 'rgba(0, 255, 102, 0.2)',
+        badgeText: '#000000',
+      };
+    }
     if (theme === 'dark') {
       return {
         bg: '#1c1f26',
@@ -1017,9 +1074,109 @@
     }
   }
 
-  function applyTheme() {
-    document.body.setAttribute('data-theme', settings.theme);
-    el.themeToggleLabel.textContent = settings.theme === 'dark' ? 'Light' : 'Dark';
+  function normalizeThemeChoice(val) {
+    return THEME_ORDER.includes(val) ? val : 'light';
+  }
+
+  function applyTheme(themeOverride) {
+    const activeTheme = normalizeThemeChoice(themeOverride || settings.theme);
+    document.body.setAttribute('data-theme', activeTheme);
+    const labels = {
+      light: 'Light',
+      dark: 'Dark',
+      'high-contrast': 'Contrast',
+    };
+    el.themeToggleLabel.textContent = labels[activeTheme] || 'Light';
+  }
+
+  function ensureAudioContext() {
+    if (audioCtx) return audioCtx;
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    audioCtx = new Ctx();
+    return audioCtx;
+  }
+
+  function unlockAudio() {
+    try {
+      const ctx = ensureAudioContext();
+      if (!ctx) return false;
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      const buffer = ctx.createBuffer(1, 1, 22050);
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+      const gain = ctx.createGain();
+      gain.gain.value = 0.0001;
+      src.connect(gain);
+      gain.connect(ctx.destination);
+      src.start(0);
+      audioUnlocked = true;
+      updateStartTestButtonUI();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function updateStartTestButtonUI() {
+    if (!el.btnStartTest || !el.startTestLabel) return;
+    el.btnStartTest.classList.toggle('is-audio-ready', audioUnlocked);
+    el.startTestLabel.textContent = audioUnlocked ? '✓ Audio Ready' : '▶ Start Test';
+  }
+
+  function playCountdownTick(secondsLeft) {
+    if (!settings.soundEffectsEnabled) return;
+    try {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(secondsLeft <= 1 ? 880 : 720, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.14, now + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.11);
+    } catch {
+      // ignore audio restrictions
+    }
+  }
+
+  function playQuestionEndChime() {
+    if (!settings.soundEffectsEnabled) return;
+    try {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      const now = ctx.currentTime;
+      [659.25, 880].forEach((freq, idx) => {
+        const start = now + idx * 0.085;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.linearRampToValueAtTime(0.12, start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.24);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + 0.26);
+      });
+    } catch {
+      // ignore audio restrictions
+    }
   }
 
   function applyZoomToViewport(viewportEl, zoomVal) {
@@ -1124,9 +1281,13 @@
     el.ringProgress.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - ratio));
     el.ringMmss.textContent = formatMMSS(rem);
 
-    // Amber under 30 seconds, urgent crimson under 10 seconds
-    el.ringContainer.classList.remove('is-amber', 'is-urgent');
-    if (rem <= 10) {
+    // Amber under 30s, urgent crimson under 10s, pulsing alert at <= 2s
+    el.ringContainer.classList.remove('is-amber', 'is-urgent', 'is-final-countdown');
+    el.ringWidget?.classList.remove('is-final-countdown');
+    if (rem <= 2 && state.timerRunning) {
+      el.ringContainer.classList.add('is-urgent', 'is-final-countdown');
+      el.ringWidget?.classList.add('is-final-countdown');
+    } else if (rem <= 10) {
       el.ringContainer.classList.add('is-urgent');
     } else if (rem < 30) {
       el.ringContainer.classList.add('is-amber');
@@ -1178,7 +1339,10 @@
     if (!q) return;
 
     const imgUrl = renderQuestionToImageUrl(q, false, settings.theme);
+    el.questionSlideImg.classList.remove('is-entering');
+    void el.questionSlideImg.offsetWidth;
     el.questionSlideImg.src = imgUrl;
+    el.questionSlideImg.classList.add('is-entering');
     el.questionSlideImg.alt = `Math Test Sheet ${q.id} with options A, B, C, D`;
     el.imageLoading.classList.add('hidden');
     el.imageViewport.scrollTop = 0;
@@ -1357,30 +1521,72 @@
     el.lockOverlay.classList.toggle('hidden', !state.boardLocked);
   }
 
-  function renderSettingsControls() {
-    el.setAutoForward.checked = Boolean(settings.autoForward);
-    el.setModeAnswers.classList.toggle('active', settings.timerMode === 'answers');
-    el.setModeStandard.classList.toggle('active', settings.timerMode === 'standard');
-    el.standardDurationWrap.classList.toggle('hidden', settings.timerMode !== 'standard');
-    el.answersScaleWrap.classList.toggle('hidden', settings.timerMode !== 'answers');
+  function switchSettingsTab(tabName) {
+    activeSettingsTab = tabName;
+    document.querySelectorAll('.settings-nav-btn').forEach((btn) => {
+      const active = btn.getAttribute('data-settings-tab') === tabName;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    ['appearance', 'timer', 'schedule', 'offline'].forEach((pane) => {
+      const paneEl = document.getElementById(`settings-pane-${pane}`);
+      paneEl?.classList.toggle('hidden', pane !== tabName);
+    });
+  }
 
-    const stdMin = Number(settings.standardDurationMin) || 3.0;
+  function updateSettingsDirtyBar(statusOverride = null) {
+    if (!el.settingsDirtyStatus || !el.btnSettingsDiscard) return;
+    const current = draftSettings || settings;
+    const dirty = JSON.stringify(current) !== JSON.stringify(settings);
+    el.btnSettingsDiscard.disabled = !dirty;
+    el.settingsDirtyStatus.classList.remove('is-dirty', 'is-saved');
+    if (statusOverride) {
+      el.settingsDirtyStatus.textContent = statusOverride;
+      el.settingsDirtyStatus.classList.add('is-saved');
+    } else if (dirty) {
+      el.settingsDirtyStatus.textContent = 'Unsaved changes pending';
+      el.settingsDirtyStatus.classList.add('is-dirty');
+    } else {
+      el.settingsDirtyStatus.textContent = 'All changes saved';
+    }
+  }
+
+  function renderSettingsControls() {
+    const viewModel = draftSettings || settings;
+
+    document.querySelectorAll('.theme-card').forEach((card) => {
+      const active = card.getAttribute('data-theme-choice') === normalizeThemeChoice(viewModel.theme);
+      card.classList.toggle('active', active);
+      card.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    if (el.setSoundEffects) {
+      el.setSoundEffects.checked = viewModel.soundEffectsEnabled !== false;
+    }
+
+    el.setAutoForward.checked = Boolean(viewModel.autoForward);
+    el.setModeAnswers.classList.toggle('active', viewModel.timerMode === 'answers');
+    el.setModeStandard.classList.toggle('active', viewModel.timerMode === 'standard');
+    el.standardDurationWrap.classList.toggle('hidden', viewModel.timerMode !== 'standard');
+    el.answersScaleWrap.classList.toggle('hidden', viewModel.timerMode !== 'answers');
+
+    const stdMin = Number(viewModel.standardDurationMin) || 3.0;
     el.standardDurReadout.textContent = `${stdMin.toFixed(1)} min (${Math.round(stdMin * 60)}s)`;
 
-    const offMin = Number(settings.answersOffsetMin) || 0.0;
+    const offMin = Number(viewModel.answersOffsetMin) || 0.0;
     const sign = offMin > 0 ? '+' : '';
     el.answersOffsetReadout.textContent =
       offMin === 0
         ? '+0.0 min (Exact answers.txt)'
         : `${sign}${offMin.toFixed(1)} min (${sign}${Math.round(offMin * 60)}s)`;
 
-    el.setEndLockEnabled.checked = Boolean(settings.endLockEnabled);
-    el.setStartTime.value = settings.startTime;
-    el.setEndTime.value = settings.endTime;
-    el.setPresenterLock.checked = Boolean(settings.presenterLock);
-    el.setKeepAdminUnlocked.checked = Boolean(settings.keepAdminUnlocked);
+    el.setEndLockEnabled.checked = Boolean(viewModel.endLockEnabled);
+    el.setStartTime.value = viewModel.startTime;
+    el.setEndTime.value = viewModel.endTime;
+    el.setPresenterLock.checked = Boolean(viewModel.presenterLock);
+    el.setKeepAdminUnlocked.checked = Boolean(viewModel.keepAdminUnlocked);
 
     updateCacheStatusText();
+    updateSettingsDirtyBar();
   }
 
   function renderAll() {
@@ -1388,6 +1594,7 @@
     applyStageZoom();
     applyAnsZoom();
     applyPreviewZoom();
+    updateStartTestButtonUI();
     renderHud();
     renderStageVisibility();
   }
@@ -1408,6 +1615,7 @@
     const q = dataset.questions[clamped];
     state.questionRemainingSec = getAllocatedSecondsForQuestion(q);
     state.view = 'question';
+    lastCountdownSoundKey = '';
     saveState();
     renderAll();
   }
@@ -1484,12 +1692,53 @@
   }
 
   function openSettings() {
+    draftSettings = { ...settings };
+    switchSettingsTab(activeSettingsTab || 'appearance');
     renderSettingsControls();
     el.settingsModal.classList.remove('hidden');
     clampResizableToViewport(el.settingsCard, 220, 220);
   }
 
+  function applyDraftSettings() {
+    if (!draftSettings) return;
+    const prevMode = settings.timerMode;
+    const prevStd = settings.standardDurationMin;
+    const prevOff = settings.answersOffsetMin;
+    const prevEnd = settings.endTime;
+
+    settings = { ...settings, ...draftSettings };
+    settings.theme = normalizeThemeChoice(settings.theme);
+    adminSessionUnlocked = Boolean(settings.keepAdminUnlocked || adminSessionUnlocked);
+    saveSettings();
+
+    if (prevEnd !== settings.endTime) {
+      state.bypassedEndTime = null;
+    }
+    if (
+      prevMode !== settings.timerMode ||
+      prevStd !== settings.standardDurationMin ||
+      prevOff !== settings.answersOffsetMin
+    ) {
+      state.questionRemainingSec = getAllocatedSecondsForQuestion(
+        dataset.questions[state.currentIndex]
+      );
+    }
+    saveState();
+    draftSettings = { ...settings };
+    renderAll();
+    renderSettingsControls();
+    updateSettingsDirtyBar('Saved & applied');
+  }
+
+  function discardDraftSettings() {
+    draftSettings = { ...settings };
+    applyTheme(settings.theme);
+    renderSettingsControls();
+  }
+
   function closeSettings() {
+    draftSettings = null;
+    applyTheme(settings.theme);
     el.settingsModal.classList.add('hidden');
     renderHud();
     renderRing();
@@ -1529,6 +1778,15 @@
       ensureCurrentTimerInitialized();
       if (state.questionRemainingSec > 0) {
         state.questionRemainingSec -= 1;
+        const rem = Math.round(state.questionRemainingSec);
+        const beepKey = `${state.currentIndex}_${rem}`;
+        if ((rem === 2 || rem === 1) && lastCountdownSoundKey !== beepKey) {
+          lastCountdownSoundKey = beepKey;
+          playCountdownTick(rem);
+        } else if (rem === 0 && lastCountdownSoundKey !== beepKey) {
+          lastCountdownSoundKey = beepKey;
+          playQuestionEndChime();
+        }
         saveState();
         renderRing();
       } else if (settings.autoForward) {
@@ -1673,7 +1931,8 @@
     });
 
     el.btnThemeToggle.addEventListener('click', () => {
-      settings.theme = settings.theme === 'light' ? 'dark' : 'light';
+      const idx = THEME_ORDER.indexOf(normalizeThemeChoice(settings.theme));
+      settings.theme = THEME_ORDER[(idx + 1) % THEME_ORDER.length];
       saveSettings();
       applyTheme();
       renderStageVisibility();
@@ -1691,13 +1950,33 @@
     });
     document.addEventListener('fullscreenchange', renderHud);
 
-    // Bottom Dock Controls
+    // Bottom Dock Controls + Start Test Audio Unlock
+    document.addEventListener(
+      'pointerdown',
+      () => {
+        if (!audioUnlocked) unlockAudio();
+      },
+      { once: true, passive: true }
+    );
+
+    el.btnStartTest?.addEventListener('click', () => {
+      unlockAudio();
+      if (!state.boardLocked && dataset.questions.length > 0) {
+        state.timerRunning = true;
+        saveState();
+        renderHud();
+        renderRing();
+      }
+      playCountdownTick(2);
+    });
+
     el.btnPrev.addEventListener('click', handlePrevSlide);
     el.btnNext.addEventListener('click', handleNextSlide);
 
     el.btnTimerToggle.addEventListener('click', () => {
       requestAdminAction(
         () => {
+          unlockAudio();
           state.timerRunning = !state.timerRunning;
           saveState();
           renderHud();
@@ -1792,8 +2071,10 @@
         else adjustStageZoom(-0.25);
       } else if (e.key === 'Escape') {
         el.authModal.classList.add('hidden');
-        el.settingsModal.classList.add('hidden');
+        if (!el.settingsModal.classList.contains('hidden')) closeSettings();
         el.jumpModal.classList.add('hidden');
+        el.speechWheelPopover?.classList.add('hidden');
+        el.fabSpeedDial?.classList.add('hidden');
       }
     });
 
@@ -1922,7 +2203,44 @@
       }
     });
 
-    // Settings Modal Controls
+    // Settings Vertical Section Tabs & Sticky Save Bar Controls
+    document.querySelectorAll('.settings-nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        switchSettingsTab(btn.getAttribute('data-settings-tab') || 'appearance');
+      });
+    });
+
+    document.querySelectorAll('.theme-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        const choice = normalizeThemeChoice(card.getAttribute('data-theme-choice'));
+        if (!draftSettings) draftSettings = { ...settings };
+        draftSettings.theme = choice;
+        applyTheme(choice);
+        renderSettingsControls();
+      });
+    });
+
+    el.setSoundEffects?.addEventListener('change', (e) => {
+      if (!draftSettings) draftSettings = { ...settings };
+      draftSettings.soundEffectsEnabled = e.target.checked;
+      renderSettingsControls();
+    });
+
+    el.btnTestSound?.addEventListener('click', () => {
+      unlockAudio();
+      const prevSoundPref = settings.soundEffectsEnabled;
+      settings.soundEffectsEnabled = true;
+      playCountdownTick(2);
+      window.setTimeout(() => playCountdownTick(1), 500);
+      window.setTimeout(() => {
+        playQuestionEndChime();
+        settings.soundEffectsEnabled = prevSoundPref;
+      }, 1000);
+    });
+
+    el.btnSettingsSave?.addEventListener('click', applyDraftSettings);
+    el.btnSettingsDiscard?.addEventListener('click', discardDraftSettings);
+
     el.btnCloseSettings.addEventListener('click', closeSettings);
     el.btnRestartSheet1.addEventListener('click', () => {
       state.answersUnlocked = false;
@@ -1939,6 +2257,7 @@
       settings.keepAdminUnlocked = false;
       saveSettings();
       hideAdminFloatingPanels();
+      draftSettings = null;
       el.settingsModal.classList.add('hidden');
       saveState();
       renderHud();
@@ -1946,156 +2265,116 @@
     });
 
     el.setAutoForward.addEventListener('change', (e) => {
-      settings.autoForward = e.target.checked;
-      saveSettings();
-      renderRing();
+      if (!draftSettings) draftSettings = { ...settings };
+      draftSettings.autoForward = e.target.checked;
+      renderSettingsControls();
     });
 
     el.setModeAnswers.addEventListener('click', () => {
-      settings.timerMode = 'answers';
-      saveSettings();
-      state.questionRemainingSec = getAllocatedSecondsForQuestion(
-        dataset.questions[state.currentIndex]
-      );
-      saveState();
+      if (!draftSettings) draftSettings = { ...settings };
+      draftSettings.timerMode = 'answers';
       renderSettingsControls();
-      renderRing();
     });
 
     el.setModeStandard.addEventListener('click', () => {
-      settings.timerMode = 'standard';
-      saveSettings();
-      state.questionRemainingSec = getAllocatedSecondsForQuestion(
-        dataset.questions[state.currentIndex]
-      );
-      saveState();
+      if (!draftSettings) draftSettings = { ...settings };
+      draftSettings.timerMode = 'standard';
       renderSettingsControls();
-      renderRing();
     });
 
     // 0.5 min Stepper for Standard Duration
     el.btnDurMinus.addEventListener('click', () => {
-      settings.standardDurationMin = Math.max(
+      if (!draftSettings) draftSettings = { ...settings };
+      draftSettings.standardDurationMin = Math.max(
         0.5,
-        Number(((Number(settings.standardDurationMin) || 3) - 0.5).toFixed(1))
+        Number(((Number(draftSettings.standardDurationMin) || 3) - 0.5).toFixed(1))
       );
-      saveSettings();
-      state.questionRemainingSec = getAllocatedSecondsForQuestion(
-        dataset.questions[state.currentIndex]
-      );
-      saveState();
       renderSettingsControls();
-      renderRing();
     });
     el.btnDurPlus.addEventListener('click', () => {
-      settings.standardDurationMin = Math.min(
+      if (!draftSettings) draftSettings = { ...settings };
+      draftSettings.standardDurationMin = Math.min(
         15.0,
-        Number(((Number(settings.standardDurationMin) || 3) + 0.5).toFixed(1))
+        Number(((Number(draftSettings.standardDurationMin) || 3) + 0.5).toFixed(1))
       );
-      saveSettings();
-      state.questionRemainingSec = getAllocatedSecondsForQuestion(
-        dataset.questions[state.currentIndex]
-      );
-      saveState();
       renderSettingsControls();
-      renderRing();
     });
 
     // 0.5 min Stepper for answers.txt Offset
     el.btnOffsetMinus.addEventListener('click', () => {
-      settings.answersOffsetMin = Math.max(
+      if (!draftSettings) draftSettings = { ...settings };
+      draftSettings.answersOffsetMin = Math.max(
         -1.5,
-        Number(((Number(settings.answersOffsetMin) || 0) - 0.5).toFixed(1))
+        Number(((Number(draftSettings.answersOffsetMin) || 0) - 0.5).toFixed(1))
       );
-      saveSettings();
-      state.questionRemainingSec = getAllocatedSecondsForQuestion(
-        dataset.questions[state.currentIndex]
-      );
-      saveState();
       renderSettingsControls();
-      renderRing();
     });
     el.btnOffsetPlus.addEventListener('click', () => {
-      settings.answersOffsetMin = Math.min(
+      if (!draftSettings) draftSettings = { ...settings };
+      draftSettings.answersOffsetMin = Math.min(
         5.0,
-        Number(((Number(settings.answersOffsetMin) || 0) + 0.5).toFixed(1))
+        Number(((Number(draftSettings.answersOffsetMin) || 0) + 0.5).toFixed(1))
       );
-      saveSettings();
-      state.questionRemainingSec = getAllocatedSecondsForQuestion(
-        dataset.questions[state.currentIndex]
-      );
-      saveState();
       renderSettingsControls();
-      renderRing();
     });
     el.btnOffsetReset.addEventListener('click', () => {
-      settings.answersOffsetMin = 0.0;
-      saveSettings();
-      state.questionRemainingSec = getAllocatedSecondsForQuestion(
-        dataset.questions[state.currentIndex]
-      );
-      saveState();
+      if (!draftSettings) draftSettings = { ...settings };
+      draftSettings.answersOffsetMin = 0.0;
       renderSettingsControls();
-      renderRing();
     });
 
     el.btnResetQTimer.addEventListener('click', () => {
       state.questionRemainingSec = getAllocatedSecondsForQuestion(
         dataset.questions[state.currentIndex]
       );
+      lastCountdownSoundKey = '';
       saveState();
       renderRing();
     });
 
     el.setEndLockEnabled.addEventListener('change', (e) => {
-      settings.endLockEnabled = e.target.checked;
-      saveSettings();
+      if (!draftSettings) draftSettings = { ...settings };
+      draftSettings.endLockEnabled = e.target.checked;
+      renderSettingsControls();
     });
 
     el.setStartTime.addEventListener('change', (e) => {
-      settings.startTime = e.target.value;
-      saveSettings();
-      renderHud();
+      if (!draftSettings) draftSettings = { ...settings };
+      draftSettings.startTime = e.target.value;
+      renderSettingsControls();
     });
 
     el.setEndTime.addEventListener('change', (e) => {
-      settings.endTime = e.target.value;
-      state.bypassedEndTime = null;
-      saveSettings();
-      saveState();
-      renderHud();
+      if (!draftSettings) draftSettings = { ...settings };
+      draftSettings.endTime = e.target.value;
+      renderSettingsControls();
     });
 
     el.btnSetStartNow.addEventListener('click', () => {
-      settings.startTime = toHHMM(new Date());
-      saveSettings();
+      if (!draftSettings) draftSettings = { ...settings };
+      draftSettings.startTime = toHHMM(new Date());
       renderSettingsControls();
-      renderHud();
     });
 
     document.querySelectorAll('.end-preset-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const mins = Number(btn.getAttribute('data-mins'));
-        settings.endTime = addMinutesToHHMM(new Date(), mins);
-        state.bypassedEndTime = null;
-        saveSettings();
-        saveState();
+        if (!draftSettings) draftSettings = { ...settings };
+        draftSettings.endTime = addMinutesToHHMM(new Date(), mins);
         renderSettingsControls();
-        renderHud();
       });
     });
 
     el.setPresenterLock.addEventListener('change', (e) => {
-      settings.presenterLock = e.target.checked;
-      saveSettings();
+      if (!draftSettings) draftSettings = { ...settings };
+      draftSettings.presenterLock = e.target.checked;
+      renderSettingsControls();
     });
 
     el.setKeepAdminUnlocked.addEventListener('change', (e) => {
-      settings.keepAdminUnlocked = e.target.checked;
-      adminSessionUnlocked = e.target.checked;
-      saveSettings();
-      renderHud();
-      renderProgressStrip();
+      if (!draftSettings) draftSettings = { ...settings };
+      draftSettings.keepAdminUnlocked = e.target.checked;
+      renderSettingsControls();
     });
 
     el.btnResyncFiles.addEventListener('click', async () => {
@@ -2156,6 +2435,8 @@
 
   function hideAdminFloatingPanels() {
     el.adminFloatOrb?.classList.add('hidden');
+    el.speechWheelPopover?.classList.add('hidden');
+    el.fabSpeedDial?.classList.add('hidden');
     el.adminFloatBox?.classList.add('hidden');
     el.smartwatchFloat?.classList.add('hidden');
   }
@@ -2165,6 +2446,8 @@
     const show = Boolean(adminOrbUnlocked && !state.boardLocked);
     el.adminFloatOrb.classList.toggle('hidden', !show);
     if (!show) {
+      el.speechWheelPopover?.classList.add('hidden');
+      el.fabSpeedDial?.classList.add('hidden');
       el.adminFloatBox?.classList.add('hidden');
       el.smartwatchFloat?.classList.add('hidden');
     }
@@ -2291,21 +2574,55 @@
     }, 4200);
   }
 
+  function formatStrictTeacherText(raw) {
+    const cleaned = String(raw || '')
+      .replaceAll(/\bpls\b/gi, 'please')
+      .replaceAll(/\s+/g, ' ')
+      .trim();
+    if (!cleaned) return '';
+    const parts = cleaned
+      .split(/[,;!?—–]+|\s+(?:and|then)\s+/i)
+      .map((s) => s.trim().replace(/\.+$/, ''))
+      .filter(Boolean)
+      .map((s) => `${s.charAt(0).toUpperCase()}${s.slice(1)}.`);
+    return parts.join(' ');
+  }
+
+  function selectStrictMaleVoice(voices) {
+    if (!Array.isArray(voices) || voices.length === 0) return null;
+    const femalePattern =
+      /female|woman|zira|samantha|victoria|karen|moira|tessa|veena|raveena|heera|lekha|priya|aditi|neerja|hazel|susan|libby|sonia|mia|jenny|aria|natasha|fiona|kate|serena|alice|alva|ellen|kanya|sara|siri\s*female/i;
+    const malePattern =
+      /male|man\b|rishi|prabhat|madhur|david|mark|daniel|alex|fred|george|ryan|arthur|oliver|thomas|james|guy|christopher|eric|andrew|steffan|roger|liam|aaron|albert|ralph|jorge/i;
+
+    const englishNonFemale = voices.filter(
+      (v) => /^en/i.test(v.lang) && !femalePattern.test(v.name)
+    );
+    return (
+      englishNonFemale.find((v) => /en-IN/i.test(v.lang) && malePattern.test(v.name)) ||
+      englishNonFemale.find((v) => malePattern.test(v.name)) ||
+      voices.find((v) => malePattern.test(v.name) && /^en/i.test(v.lang)) ||
+      englishNonFemale.find((v) => /en-IN/i.test(v.lang)) ||
+      englishNonFemale[0] ||
+      voices.find((v) => /en-IN/i.test(v.lang)) ||
+      voices.find((v) => /^en/i.test(v.lang)) ||
+      null
+    );
+  }
+
   function speakTextLocally(text) {
-    const clean = String(text || '').trim();
-    if (!clean) return;
-    showSpeechToast(clean);
+    const strictText = formatStrictTeacherText(text);
+    if (!strictText) return;
+    showSpeechToast(strictText);
     if (!('speechSynthesis' in window)) return;
     try {
       window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(clean);
-      utter.rate = 0.96;
-      utter.pitch = 1.0;
+      const utter = new SpeechSynthesisUtterance(strictText);
+      utter.rate = 1.09; // Brisk, impatient delivery (1.05 - 1.12)
+      utter.pitch = 0.85; // Strict, harsh lower male register (0.82 - 0.88)
       utter.volume = 1.0;
       const voices = window.speechSynthesis.getVoices?.() || [];
-      const preferred =
-        voices.find((v) => /en-IN/i.test(v.lang)) ||
-        voices.find((v) => /^en/i.test(v.lang));
+      const preferred = selectStrictMaleVoice(voices);
       if (preferred) utter.voice = preferred;
       window.speechSynthesis.speak(utter);
     } catch {
@@ -2359,7 +2676,7 @@
       }
       settings.endLockEnabled = Boolean(s.endLockEnabled);
       settings.presenterLock = Boolean(s.presenterLock);
-      settings.theme = s.theme === 'dark' ? 'dark' : 'light';
+      settings.theme = normalizeThemeChoice(s.theme);
       saveSettings();
 
       state.answersUnlocked = Boolean(s.answersUnlocked);
@@ -2391,6 +2708,7 @@
   }
 
   function publishLiveDeviceState(force = false) {
+    if (isClosingWebsite) return;
     const snap = getCurrentDeviceSnapshot();
     const now = Date.now();
     if (!force && now - lastPublishAt < 800) return;
@@ -2500,7 +2818,7 @@
       endTime: el.remEndTime.value || settings.endTime,
       endLockEnabled: Boolean(el.remEndLock.checked),
       presenterLock: Boolean(el.remPresenterLock.checked),
-      theme: el.remTheme.value === 'dark' ? 'dark' : 'light',
+      theme: normalizeThemeChoice(el.remTheme.value),
       answersUnlocked: Boolean(el.remAnswersUnlocked.checked),
       timerRunning: Boolean(el.remTimerRunning.checked),
     };
@@ -2514,7 +2832,7 @@
     el.remAnswersUnlocked.checked = Boolean(s.answersUnlocked);
     el.remEndLock.checked = Boolean(s.endLockEnabled);
     el.remTimerMode.value = s.timerMode === 'standard' ? 'standard' : 'answers';
-    el.remTheme.value = s.theme === 'dark' ? 'dark' : 'light';
+    el.remTheme.value = normalizeThemeChoice(s.theme);
     el.remStdMin.value = String(Number(s.standardDurationMin) || 3);
     el.remOffsetMin.value = String(Number(s.answersOffsetMin) || 0);
     el.remStartTime.value = s.startTime || settings.startTime;
@@ -2606,6 +2924,12 @@
       { value: 'all', label: 'Current + All Active Devices' },
       { value: 'current', label: 'Current Device Only' },
       { value: 'others', label: 'Other Active Devices Only' },
+    ]);
+
+    fillSelect(el.wheelSpeechTarget, [
+      { value: 'all', label: 'Current + All Active' },
+      { value: 'current', label: 'Current Device Only' },
+      { value: 'others', label: 'Other Devices Only' },
     ]);
 
     fillSelect(el.deviceTargetSelect, [
@@ -2998,6 +3322,217 @@
     });
   }
 
+  function positionOverlayNearOrb(overlayEl, alignForDial = false) {
+    if (!overlayEl || !el.adminFloatOrb) return;
+    const orbRect = el.adminFloatOrb.getBoundingClientRect();
+    const ovRect = overlayEl.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const margin = 10;
+
+    const orbOnLeft = orbRect.left + orbRect.width / 2 < vw / 2;
+    if (alignForDial) {
+      overlayEl.classList.toggle('is-align-left', orbOnLeft);
+    }
+
+    let left = orbOnLeft
+      ? orbRect.left
+      : orbRect.right - ovRect.width;
+    let top = orbRect.top - ovRect.height - 12;
+    if (top < margin) {
+      top = orbRect.bottom + 12;
+    }
+
+    left = Math.max(margin, Math.min(vw - ovRect.width - margin, left));
+    top = Math.max(margin, Math.min(vh - ovRect.height - margin, top));
+
+    overlayEl.style.left = `${Math.round(left)}px`;
+    overlayEl.style.top = `${Math.round(top)}px`;
+    overlayEl.style.right = 'auto';
+    overlayEl.style.bottom = 'auto';
+  }
+
+  function makeThrowableOrb(elm, storageKey, { onSingleTap, onDoubleTap, onMove } = {}) {
+    if (!elm) return;
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
+      if (saved && typeof saved.left === 'number' && typeof saved.top === 'number') {
+        elm.style.left = `${saved.left}px`;
+        elm.style.top = `${saved.top}px`;
+        elm.style.right = 'auto';
+        elm.style.bottom = 'auto';
+      }
+    } catch {
+      // ignore
+    }
+
+    let dragging = false;
+    let moved = false;
+    let startX = 0;
+    let startY = 0;
+    let origLeft = 0;
+    let origTop = 0;
+    let samples = [];
+    let throwRaf = 0;
+    let tapTimer = null;
+
+    const stopThrow = () => {
+      if (throwRaf) {
+        window.cancelAnimationFrame(throwRaf);
+        throwRaf = 0;
+      }
+      elm.classList.remove('is-throwing');
+    };
+
+    const persistOrbPos = () => {
+      try {
+        localStorage.setItem(
+          storageKey,
+          JSON.stringify({
+            left: Math.round(parseFloat(elm.style.left) || 8),
+            top: Math.round(parseFloat(elm.style.top) || 8),
+          })
+        );
+      } catch {
+        // ignore
+      }
+    };
+
+    elm.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      stopThrow();
+      dragging = true;
+      moved = false;
+      const rect = elm.getBoundingClientRect();
+      origLeft = rect.left;
+      origTop = rect.top;
+      startX = e.clientX;
+      startY = e.clientY;
+      samples = [{ x: e.clientX, y: e.clientY, t: performance.now() }];
+      elm.style.left = `${origLeft}px`;
+      elm.style.top = `${origTop}px`;
+      elm.style.right = 'auto';
+      elm.style.bottom = 'auto';
+      elm.classList.add('is-dragging');
+      elm.setPointerCapture?.(e.pointerId);
+    });
+
+    elm.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (Math.hypot(dx, dy) > 6) {
+        if (!moved) {
+          moved = true;
+          onMove?.();
+        }
+      }
+      const now = performance.now();
+      samples.push({ x: e.clientX, y: e.clientY, t: now });
+      samples = samples.filter((s) => now - s.t <= 95);
+
+      if (!moved) return;
+      const rect = elm.getBoundingClientRect();
+      const maxLeft = Math.max(8, window.innerWidth - rect.width - 8);
+      const maxTop = Math.max(8, window.innerHeight - rect.height - 8);
+      elm.style.left = `${Math.max(8, Math.min(maxLeft, origLeft + dx))}px`;
+      elm.style.top = `${Math.max(8, Math.min(maxTop, origTop + dy))}px`;
+    });
+
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      elm.classList.remove('is-dragging');
+
+      if (!moved) {
+        if (tapTimer) {
+          window.clearTimeout(tapTimer);
+          tapTimer = null;
+          onDoubleTap?.();
+        } else {
+          tapTimer = window.setTimeout(() => {
+            tapTimer = null;
+            onSingleTap?.();
+          }, 260);
+        }
+        return;
+      }
+
+      const now = performance.now();
+      const recent = samples.filter((s) => now - s.t <= 85);
+      let vx = 0;
+      let vy = 0;
+      if (recent.length >= 2) {
+        const first = recent[0];
+        const last = recent[recent.length - 1];
+        const dt = Math.max(8, last.t - first.t);
+        vx = ((last.x - first.x) / dt) * 16.6;
+        vy = ((last.y - first.y) / dt) * 16.6;
+        const speed = Math.hypot(vx, vy);
+        if (speed > 46) {
+          const factor = 46 / speed;
+          vx *= factor;
+          vy *= factor;
+        }
+      }
+
+      if (Math.hypot(vx, vy) < 1.8) {
+        persistOrbPos();
+        return;
+      }
+
+      let x = parseFloat(elm.style.left) || 8;
+      let y = parseFloat(elm.style.top) || 8;
+      const rect = elm.getBoundingClientRect();
+      const w = rect.width || 58;
+      const h = rect.height || 58;
+      elm.classList.add('is-throwing');
+
+      const step = () => {
+        const minX = 8;
+        const maxX = Math.max(8, window.innerWidth - w - 8);
+        const minY = 8;
+        const maxY = Math.max(8, window.innerHeight - h - 8);
+
+        x += vx;
+        y += vy;
+
+        if (x < minX) {
+          x = minX;
+          vx = Math.abs(vx) * 0.58;
+        } else if (x > maxX) {
+          x = maxX;
+          vx = -Math.abs(vx) * 0.58;
+        }
+        if (y < minY) {
+          y = minY;
+          vy = Math.abs(vy) * 0.58;
+        } else if (y > maxY) {
+          y = maxY;
+          vy = -Math.abs(vy) * 0.58;
+        }
+
+        vx *= 0.945;
+        vy *= 0.945;
+
+        elm.style.left = `${Math.round(x)}px`;
+        elm.style.top = `${Math.round(y)}px`;
+
+        if (Math.hypot(vx, vy) > 0.28) {
+          throwRaf = window.requestAnimationFrame(step);
+        } else {
+          stopThrow();
+          persistOrbPos();
+        }
+      };
+
+      throwRaf = window.requestAnimationFrame(step);
+    };
+
+    elm.addEventListener('pointerup', endDrag);
+    elm.addEventListener('pointercancel', endDrag);
+  }
+
   function makeFloatingDraggable(elm, handleEl, storageKey, onTap) {
     if (!elm || !handleEl) return;
     try {
@@ -3077,6 +3612,81 @@
     handleEl.addEventListener('pointercancel', endDrag);
   }
 
+  function renderSpeechDrumItems() {
+    if (!el.speechDrumList) return;
+    el.speechDrumList.innerHTML = STRICT_WHEEL_PHRASES.map(
+      (item, idx) =>
+        `<button type="button" class="drum-item ${idx === selectedDrumIndex ? 'is-selected' : ''}" data-drum-idx="${idx}" role="option" aria-selected="${idx === selectedDrumIndex ? 'true' : 'false'}">${escapeHtml(item.label)}</button>`
+    ).join('');
+
+    el.speechDrumList.querySelectorAll('.drum-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.getAttribute('data-drum-idx'));
+        if (idx === selectedDrumIndex) {
+          const item = STRICT_WHEEL_PHRASES[idx];
+          if (item) {
+            dispatchSpeechCommand(item.speech, el.wheelSpeechTarget?.value || 'all');
+          }
+        } else {
+          selectDrumIndex(idx, true);
+        }
+      });
+    });
+  }
+
+  function selectDrumIndex(nextIdx, smooth = true) {
+    const clamped = Math.max(0, Math.min(STRICT_WHEEL_PHRASES.length - 1, nextIdx));
+    selectedDrumIndex = clamped;
+    if (el.speechDrumList) {
+      el.speechDrumList.querySelectorAll('.drum-item').forEach((node, idx) => {
+        const active = idx === clamped;
+        node.classList.toggle('is-selected', active);
+        node.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      el.speechDrumList.scrollTo({
+        top: clamped * 36,
+        behavior: smooth ? 'smooth' : 'auto',
+      });
+    }
+  }
+
+  function openSpeechWheel() {
+    el.fabSpeedDial?.classList.add('hidden');
+    if (!el.speechWheelPopover) return;
+    const wasHidden = el.speechWheelPopover.classList.contains('hidden');
+    el.speechWheelPopover.classList.toggle('hidden', !wasHidden);
+    if (wasHidden) {
+      renderAdminDevicesUI();
+      if (el.speechDrumList && el.speechDrumList.childElementCount === 0) {
+        renderSpeechDrumItems();
+      }
+      positionOverlayNearOrb(el.speechWheelPopover, false);
+      selectDrumIndex(selectedDrumIndex, false);
+    }
+  }
+
+  function toggleFabSpeedDial() {
+    el.speechWheelPopover?.classList.add('hidden');
+    if (!el.fabSpeedDial) return;
+    const opening = el.fabSpeedDial.classList.contains('hidden');
+    el.fabSpeedDial.classList.toggle('hidden', !opening);
+    if (opening) {
+      positionOverlayNearOrb(el.fabSpeedDial, true);
+    }
+  }
+
+  function openAdminBoxOnTab(tabName) {
+    el.speechWheelPopover?.classList.add('hidden');
+    el.fabSpeedDial?.classList.add('hidden');
+    el.adminFloatBox?.classList.remove('hidden');
+    switchAdminTab(tabName || 'speak');
+    clampResizableToViewport(el.adminFloatBox, 220, 220);
+    clampElementToViewport(el.adminFloatBox);
+    renderAdminDevicesUI();
+    populateRemoteSettingsForm(settings);
+    renderSyncStatusHud();
+  }
+
   function switchAdminTab(tabName) {
     activeAdminTab = tabName;
     el.tabBtnSpeak.classList.toggle('active', tabName === 'speak');
@@ -3092,15 +3702,90 @@
   }
 
   function bindAdminFloatingControls() {
-    makeFloatingDraggable(el.adminFloatOrb, el.adminFloatOrb, 'bio_orb_pos_v1', () => {
-      const opening = el.adminFloatBox.classList.contains('hidden');
-      el.adminFloatBox.classList.toggle('hidden', !opening);
-      if (opening) {
-        clampResizableToViewport(el.adminFloatBox, 220, 220);
-        clampElementToViewport(el.adminFloatBox);
-        renderAdminDevicesUI();
-        populateRemoteSettingsForm(settings);
-        renderSyncStatusHud();
+    window.speechSynthesis?.addEventListener?.('voiceschanged', () => {
+      window.speechSynthesis.getVoices();
+    });
+
+    makeThrowableOrb(el.adminFloatOrb, 'bio_orb_pos_v1', {
+      onSingleTap: openSpeechWheel,
+      onDoubleTap: toggleFabSpeedDial,
+      onMove: () => {
+        el.speechWheelPopover?.classList.add('hidden');
+        el.fabSpeedDial?.classList.add('hidden');
+      },
+    });
+
+    renderSpeechDrumItems();
+
+    let drumScrollSyncTimer = null;
+    el.speechDrumList?.addEventListener('scroll', () => {
+      if (drumScrollSyncTimer) window.clearTimeout(drumScrollSyncTimer);
+      drumScrollSyncTimer = window.setTimeout(() => {
+        const idx = Math.round(el.speechDrumList.scrollTop / 36);
+        const clamped = Math.max(0, Math.min(STRICT_WHEEL_PHRASES.length - 1, idx));
+        selectedDrumIndex = clamped;
+        el.speechDrumList.querySelectorAll('.drum-item').forEach((node, i) => {
+          const active = i === clamped;
+          node.classList.toggle('is-selected', active);
+          node.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+      }, 40);
+    });
+
+    el.btnDrumPrev?.addEventListener('click', () => selectDrumIndex(selectedDrumIndex - 1, true));
+    el.btnDrumNext?.addEventListener('click', () => selectDrumIndex(selectedDrumIndex + 1, true));
+    el.btnDrumSpeak?.addEventListener('click', () => {
+      const item = STRICT_WHEEL_PHRASES[selectedDrumIndex];
+      if (item) {
+        dispatchSpeechCommand(item.speech, el.wheelSpeechTarget?.value || 'all');
+      }
+    });
+    el.btnDrumStop?.addEventListener('click', () => {
+      window.speechSynthesis?.cancel();
+      el.speechToast?.classList.add('hidden');
+    });
+    el.wheelSpeechForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = el.wheelSpeechInput?.value.trim();
+      if (!text) return;
+      dispatchSpeechCommand(text, el.wheelSpeechTarget?.value || 'all');
+      el.wheelSpeechInput.value = '';
+    });
+    el.btnWheelClose?.addEventListener('click', () => {
+      el.speechWheelPopover?.classList.add('hidden');
+    });
+    el.btnWheelToDial?.addEventListener('click', () => {
+      el.speechWheelPopover?.classList.add('hidden');
+      toggleFabSpeedDial();
+    });
+
+    document.querySelectorAll('.fab-dial-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const action = btn.getAttribute('data-dial-action');
+        el.fabSpeedDial?.classList.add('hidden');
+        if (action === 'devices') {
+          openAdminBoxOnTab('devices');
+        } else if (action === 'control-settings') {
+          openAdminBoxOnTab('settings');
+        } else if (action === 'board-settings') {
+          openSettings();
+        } else if (action === 'speak-wheel') {
+          openSpeechWheel();
+        } else if (action === 'watch') {
+          openWatchViewer();
+        }
+      });
+    });
+
+    document.addEventListener('pointerdown', (e) => {
+      const t = e.target;
+      if (
+        !t.closest('#admin-float-orb') &&
+        !t.closest('#speech-wheel-popover') &&
+        !t.closest('#fab-speed-dial')
+      ) {
+        el.speechWheelPopover?.classList.add('hidden');
+        el.fabSpeedDial?.classList.add('hidden');
       }
     });
 
@@ -3124,6 +3809,12 @@
 
     window.addEventListener('resize', () => {
       clampElementToViewport(el.adminFloatOrb);
+      if (!el.speechWheelPopover?.classList.contains('hidden')) {
+        positionOverlayNearOrb(el.speechWheelPopover, false);
+      }
+      if (!el.fabSpeedDial?.classList.contains('hidden')) {
+        positionOverlayNearOrb(el.fabSpeedDial, true);
+      }
       clampResizableToViewport(el.adminFloatBox, 220, 220);
       clampElementToViewport(el.adminFloatBox);
       clampElementToViewport(el.smartwatchFloat);
@@ -3337,12 +4028,28 @@
       });
     }
 
-    window.addEventListener('beforeunload', () => {
+    const handleWebsiteCloseCleanup = () => {
+      if (isClosingWebsite) return;
+      isClosingWebsite = true;
+      localTabDevicesMap.clear();
+      remoteDevicesList = [];
       broadcastLocalMessage({
         type: 'presence',
         device: { ...getCurrentDeviceSnapshot(), status: 'offline' },
       });
-      window.BioFirebaseSync?.markOffline();
+      window.BioFirebaseSync?.clearDatabaseOnClose?.();
+    };
+
+    window.addEventListener('pagehide', handleWebsiteCloseCleanup);
+    window.addEventListener('beforeunload', handleWebsiteCloseCleanup);
+    window.addEventListener('unload', handleWebsiteCloseCleanup);
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted || isClosingWebsite) {
+        isClosingWebsite = false;
+        window.BioFirebaseSync?.resetCloseState?.();
+        window.BioFirebaseSync?.startSync?.().catch(() => {});
+        publishLiveDeviceState(true);
+      }
     });
 
     publishLiveDeviceState(true);

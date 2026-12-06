@@ -8,6 +8,7 @@ import {
   setDoc,
   updateDoc,
   deleteDoc,
+  writeBatch,
   onSnapshot,
   collection,
   query,
@@ -116,6 +117,7 @@ let unsubSelf = null;
 let unsubDevices = null;
 let selfDocInitialized = false;
 let syncConnected = false;
+let closeCleanupFired = false;
 let currentDevicesMap = new Map();
 let lastProcessedSeqs = {
   question: 0,
@@ -126,6 +128,54 @@ let lastProcessedSeqs = {
 let activeSyncCallbacks = null;
 
 const myDeviceId = getOrCreateTabDeviceId();
+
+function getKnownDeviceIds() {
+  const ids = new Set();
+  for (const id of currentDevicesMap.keys()) {
+    if (id && /^[a-zA-Z0-9_\-]+$/.test(id) && id.length <= 64) {
+      ids.add(id);
+    }
+  }
+  if (myDeviceId && /^[a-zA-Z0-9_\-]+$/.test(myDeviceId) && myDeviceId.length <= 64) {
+    ids.add(myDeviceId);
+  }
+  return Array.from(ids);
+}
+
+function sendKeepaliveBatchDeletes(deviceIds) {
+  if (!Array.isArray(deviceIds) || deviceIds.length === 0) return;
+  if (typeof fetch !== 'function') return;
+
+  const projectId = firebaseConfig.projectId;
+  const databaseId = firebaseConfig.firestoreDatabaseId || '(default)';
+  const apiKey = firebaseConfig.apiKey;
+  if (!projectId || !apiKey) return;
+
+  const commitUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
+    projectId
+  )}/databases/${encodeURIComponent(databaseId)}/documents:commit?key=${encodeURIComponent(
+    apiKey
+  )}`;
+  const docPrefix = `projects/${projectId}/databases/${databaseId}/documents/devices/`;
+
+  const chunkSize = 150;
+  for (let i = 0; i < deviceIds.length; i += chunkSize) {
+    const chunk = deviceIds.slice(i, i + chunkSize);
+    const writes = chunk.map((id) => ({
+      delete: `${docPrefix}${id}`,
+    }));
+    try {
+      fetch(commitUrl, {
+        method: 'POST',
+        keepalive: true,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ writes }),
+      }).catch(() => {});
+    } catch {
+      // ignore unload keepalive errors
+    }
+  }
+}
 
 function computeSuggestedDeviceNumber(existingDevices, fallbackNum) {
   const used = new Set();
@@ -208,6 +258,7 @@ const BioFirebaseSync = {
     } = activeSyncCallbacks || {};
     if (!getSnapshot) return;
 
+    closeCleanupFired = false;
     this.stopSync();
     onSyncStatus?.('connecting');
 
@@ -255,6 +306,8 @@ const BioFirebaseSync = {
 
       window.setTimeout(done, 1800);
     });
+
+    if (closeCleanupFired) return;
 
     const existingSelf = currentDevicesMap.get(myDeviceId);
     let deviceNum = getStoredDeviceNumber();
@@ -336,6 +389,8 @@ const BioFirebaseSync = {
       await BioFirebaseSync.publishState(snapState);
     }
 
+    if (closeCleanupFired) return;
+
     unsubSelf = onSnapshot(
       selfRef,
       (docSnap) => {
@@ -407,7 +462,7 @@ const BioFirebaseSync = {
   },
 
   async publishState(snapState) {
-    if (!selfDocInitialized) return;
+    if (!selfDocInitialized || closeCleanupFired) return;
     const deviceNum = getStoredDeviceNumber();
     const payload = {
       deviceNumber: deviceNum,
@@ -536,29 +591,58 @@ const BioFirebaseSync = {
     }
   },
 
-  async clearAllDevices() {
-    let docsSnap;
-    try {
-      docsSnap = await getDocs(query(collection(db, 'devices'), limit(100)));
-    } catch (error) {
-      handleFirestoreError(error, OperationType.LIST, 'devices');
-      return 0;
-    }
-    let deleted = 0;
-    for (const d of docsSnap.docs) {
+  async clearAllDevices(options = {}) {
+    const restart = options.restart !== false;
+    let totalDeleted = 0;
+    let loops = 0;
+
+    while (loops < 50) {
+      loops += 1;
+      let docsSnap;
       try {
-        await deleteDoc(doc(db, 'devices', d.id));
-        deleted += 1;
+        docsSnap = await getDocs(query(collection(db, 'devices'), limit(100)));
       } catch (error) {
-        handleFirestoreError(error, OperationType.DELETE, `devices/${d.id}`);
+        handleFirestoreError(error, OperationType.LIST, 'devices');
+        return totalDeleted;
       }
+      if (docsSnap.empty) break;
+
+      const batch = writeBatch(db);
+      docsSnap.docs.forEach((d) => {
+        batch.delete(doc(db, 'devices', d.id));
+      });
+      try {
+        await batch.commit();
+        totalDeleted += docsSnap.size;
+      } catch (error) {
+        handleFirestoreError(error, OperationType.DELETE, 'devices');
+        return totalDeleted;
+      }
+
+      if (docsSnap.size < 100) break;
     }
+
     selfDocInitialized = false;
+    syncConnected = false;
     currentDevicesMap.clear();
-    if (activeSyncCallbacks) {
+    if (restart && !closeCleanupFired && activeSyncCallbacks) {
       await this.startSync(activeSyncCallbacks);
     }
-    return deleted;
+    return totalDeleted;
+  },
+
+  resetCloseState() {
+    closeCleanupFired = false;
+  },
+
+  clearDatabaseOnClose() {
+    if (closeCleanupFired) return;
+    closeCleanupFired = true;
+
+    const knownIds = getKnownDeviceIds();
+    this.stopSync();
+    sendKeepaliveBatchDeletes(knownIds);
+    this.clearAllDevices({ restart: false }).catch(() => {});
   },
 };
 

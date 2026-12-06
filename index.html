@@ -85,9 +85,9 @@
             type="button"
             id="btn-theme-toggle"
             class="hud-btn"
-            title="Toggle Light or Dark Appearance"
+            title="Cycle Light, Dark, or High Contrast Appearance"
           >
-            <span id="theme-toggle-label">Dark</span>
+            <span id="theme-toggle-label">Light</span>
           </button>
 
           <button
@@ -167,7 +167,7 @@
 
             <div class="dock-center-cluster">
               <!-- Live SVG Rounding Completion Circle (MM:SS) -->
-              <div class="ring-widget" aria-live="polite" title="Remaining Sheet Time">
+              <div id="ring-widget" class="ring-widget" aria-live="polite" title="Remaining Sheet Time">
                 <div class="ring-container" id="ring-container">
                   <svg class="progress-ring" viewBox="0 0 60 60" aria-hidden="true">
                     <circle class="ring-track" cx="30" cy="30" r="24" />
@@ -182,6 +182,16 @@
                   <span id="q-target-label" class="target-sub tabular-nums">Target 01:15</span>
                 </div>
               </div>
+
+              <!-- Student / Presenter Audio Unlock & Start Test Button -->
+              <button
+                type="button"
+                id="btn-start-test"
+                class="dock-action-btn dock-start-btn"
+                title="Click to Start Test and unlock countdown alert sounds"
+              >
+                <span id="start-test-label">▶ Start Test</span>
+              </button>
 
               <!-- Password-Protected Pause / Resume & 50-Sheet Jump Grid -->
               <button
@@ -549,129 +559,277 @@
             <button type="button" id="btn-lock-now" class="hud-btn hud-btn-danger">
               Lock Board Now
             </button>
-            <button type="button" id="btn-close-settings" class="nav-btn nav-btn-primary">
-              Done
+            <button type="button" id="btn-close-settings" class="hud-btn" aria-label="Close Settings">
+              Close
             </button>
           </div>
         </div>
 
-        <div class="settings-body">
-          <!-- Auto-Forward & Sheet Duration -->
-          <section class="settings-section">
-            <h3 class="settings-sec-title">Auto-Forward &amp; Sheet Duration</h3>
+        <!-- Vertical Section Tabs + Scrollable Settings Content -->
+        <div class="settings-layout">
+          <nav class="settings-nav" role="tablist" aria-label="Settings Categories">
+            <button
+              type="button"
+              id="settings-nav-appearance"
+              class="settings-nav-btn active"
+              data-settings-tab="appearance"
+              role="tab"
+              aria-selected="true"
+            >
+              <span class="settings-nav-dot" aria-hidden="true"></span>
+              <span>Appearance &amp; Audio</span>
+            </button>
+            <button
+              type="button"
+              id="settings-nav-timer"
+              class="settings-nav-btn"
+              data-settings-tab="timer"
+              role="tab"
+              aria-selected="false"
+            >
+              <span class="settings-nav-dot" aria-hidden="true"></span>
+              <span>Timer &amp; Pacing</span>
+            </button>
+            <button
+              type="button"
+              id="settings-nav-schedule"
+              class="settings-nav-btn"
+              data-settings-tab="schedule"
+              role="tab"
+              aria-selected="false"
+            >
+              <span class="settings-nav-dot" aria-hidden="true"></span>
+              <span>Schedule &amp; Locks</span>
+            </button>
+            <button
+              type="button"
+              id="settings-nav-offline"
+              class="settings-nav-btn"
+              data-settings-tab="offline"
+              role="tab"
+              aria-selected="false"
+            >
+              <span class="settings-nav-dot" aria-hidden="true"></span>
+              <span>Offline &amp; Data</span>
+            </button>
+          </nav>
 
-            <label class="toggle-row">
-              <span>Auto-Forward Slides ON/OFF when completion circle finishes</span>
-              <input type="checkbox" id="set-auto-forward" class="mac-switch" />
-            </label>
+          <div class="settings-content">
+            <!-- TAB 1: APPEARANCE & AUDIO -->
+            <div id="settings-pane-appearance" class="settings-pane">
+              <section class="settings-section">
+                <h3 class="settings-sec-title">Board Display Theme</h3>
+                <p class="cache-note">
+                  Choose Daylight clarity, Midnight low-glare, or High Contrast for reading long math passages.
+                </p>
+                <div class="theme-cards-grid" role="radiogroup" aria-label="Display Theme">
+                  <button
+                    type="button"
+                    class="theme-card active"
+                    data-theme-choice="light"
+                    aria-pressed="true"
+                  >
+                    <div class="theme-card-preview theme-prev-light" aria-hidden="true">
+                      <span class="tp-bar"></span>
+                      <span class="tp-line tp-line-lg"></span>
+                      <span class="tp-line tp-line-sm"></span>
+                      <span class="tp-pill"></span>
+                    </div>
+                    <div class="theme-card-meta">
+                      <span class="theme-card-title">Light Mode</span>
+                      <span class="theme-card-desc">Crisp daylight paper</span>
+                    </div>
+                  </button>
 
-            <div class="field-group">
-              <span class="field-label">Duration Mode</span>
-              <div class="segmented">
-                <button type="button" id="set-mode-answers" class="seg-btn active">
-                  Per answers.txt (65s–105s)
-                </button>
-                <button type="button" id="set-mode-standard" class="seg-btn">
-                  Standard Sheet Duration (0.5 min steps)
-                </button>
-              </div>
+                  <button
+                    type="button"
+                    class="theme-card"
+                    data-theme-choice="dark"
+                    aria-pressed="false"
+                  >
+                    <div class="theme-card-preview theme-prev-dark" aria-hidden="true">
+                      <span class="tp-bar"></span>
+                      <span class="tp-line tp-line-lg"></span>
+                      <span class="tp-line tp-line-sm"></span>
+                      <span class="tp-pill"></span>
+                    </div>
+                    <div class="theme-card-meta">
+                      <span class="theme-card-title">Dark Mode</span>
+                      <span class="theme-card-desc">Midnight low-glare</span>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="theme-card"
+                    data-theme-choice="high-contrast"
+                    aria-pressed="false"
+                  >
+                    <div class="theme-card-preview theme-prev-hc" aria-hidden="true">
+                      <span class="tp-bar"></span>
+                      <span class="tp-line tp-line-lg"></span>
+                      <span class="tp-line tp-line-sm"></span>
+                      <span class="tp-pill"></span>
+                    </div>
+                    <div class="theme-card-meta">
+                      <span class="theme-card-title">High Contrast</span>
+                      <span class="theme-card-desc">Sharp reading ink</span>
+                    </div>
+                  </button>
+                </div>
+              </section>
+
+              <section class="settings-section">
+                <h3 class="settings-sec-title">Final 2-Second Audio &amp; Visual Alerts</h3>
+
+                <label class="toggle-row">
+                  <span>Play soft clock tick at 2s &amp; 1s and gentle chime on question advance</span>
+                  <input type="checkbox" id="set-sound-effects" class="mac-switch" checked />
+                </label>
+
+                <div class="inline-presets">
+                  <button type="button" id="btn-test-sound" class="hud-btn">
+                    Preview 2s Tick &amp; Chime
+                  </button>
+                </div>
+              </section>
             </div>
 
-            <div id="standard-duration-wrap" class="field-group hidden">
-              <span class="field-label">Standard Sheet Duration (0.5 min Steps)</span>
-              <div class="stepper-row">
-                <button type="button" id="btn-dur-minus" class="preset-btn">− 0.5 min</button>
-                <span id="standard-dur-readout" class="stepper-value tabular-nums">
-                  3.0 min (180s)
-                </span>
-                <button type="button" id="btn-dur-plus" class="preset-btn">+ 0.5 min</button>
-              </div>
+            <!-- TAB 2: TIMER & PACING -->
+            <div id="settings-pane-timer" class="settings-pane hidden">
+              <section class="settings-section">
+                <h3 class="settings-sec-title">Auto-Forward &amp; Sheet Duration</h3>
+
+                <label class="toggle-row">
+                  <span>Auto-Forward Slides ON/OFF when completion circle finishes</span>
+                  <input type="checkbox" id="set-auto-forward" class="mac-switch" />
+                </label>
+
+                <div class="field-group">
+                  <span class="field-label">Duration Mode</span>
+                  <div class="segmented">
+                    <button type="button" id="set-mode-answers" class="seg-btn active">
+                      Per answers.txt (65s–105s)
+                    </button>
+                    <button type="button" id="set-mode-standard" class="seg-btn">
+                      Standard Sheet Duration (0.5 min steps)
+                    </button>
+                  </div>
+                </div>
+
+                <div id="standard-duration-wrap" class="field-group hidden">
+                  <span class="field-label">Standard Sheet Duration (0.5 min Steps)</span>
+                  <div class="stepper-row">
+                    <button type="button" id="btn-dur-minus" class="preset-btn">− 0.5 min</button>
+                    <span id="standard-dur-readout" class="stepper-value tabular-nums">
+                      3.0 min (180s)
+                    </span>
+                    <button type="button" id="btn-dur-plus" class="preset-btn">+ 0.5 min</button>
+                  </div>
+                </div>
+
+                <div id="answers-scale-wrap" class="field-group">
+                  <span class="field-label">Adjust answers.txt Sheet Timing (±0.5 min offset)</span>
+                  <div class="stepper-row">
+                    <button type="button" id="btn-offset-minus" class="preset-btn">− 0.5 min</button>
+                    <span id="answers-offset-readout" class="stepper-value tabular-nums">
+                      +0.0 min (Exact answers.txt)
+                    </span>
+                    <button type="button" id="btn-offset-plus" class="preset-btn">+ 0.5 min</button>
+                    <button type="button" id="btn-offset-reset" class="hud-btn">Exact</button>
+                  </div>
+                </div>
+
+                <div class="inline-presets">
+                  <button type="button" id="btn-reset-q-timer" class="hud-btn">
+                    Reset Current Sheet Timer
+                  </button>
+                </div>
+              </section>
             </div>
 
-            <div id="answers-scale-wrap" class="field-group">
-              <span class="field-label">Adjust answers.txt Sheet Timing (±0.5 min offset)</span>
-              <div class="stepper-row">
-                <button type="button" id="btn-offset-minus" class="preset-btn">− 0.5 min</button>
-                <span id="answers-offset-readout" class="stepper-value tabular-nums">
-                  +0.0 min (Exact answers.txt)
-                </span>
-                <button type="button" id="btn-offset-plus" class="preset-btn">+ 0.5 min</button>
-                <button type="button" id="btn-offset-reset" class="hud-btn">Exact</button>
-              </div>
+            <!-- TAB 3: SCHEDULE & LOCKS -->
+            <div id="settings-pane-schedule" class="settings-pane hidden">
+              <section class="settings-section">
+                <h3 class="settings-sec-title">Starting Time &amp; Ending Time Auto-Lock</h3>
+
+                <label class="toggle-row">
+                  <span>Auto-Lock entire board when live time reaches Ending Time</span>
+                  <input type="checkbox" id="set-end-lock-enabled" class="mac-switch" />
+                </label>
+
+                <div class="two-col">
+                  <label class="field-group">
+                    <span class="field-label">Starting Time</span>
+                    <input type="time" id="set-start-time" class="text-input tabular-nums" />
+                  </label>
+
+                  <label class="field-group">
+                    <span class="field-label">Ending Time</span>
+                    <input type="time" id="set-end-time" class="text-input tabular-nums" />
+                  </label>
+                </div>
+
+                <div class="inline-presets">
+                  <button type="button" id="btn-set-start-now" class="hud-btn">
+                    Start = Now
+                  </button>
+                  <button type="button" class="end-preset-btn" data-mins="15">End +15m</button>
+                  <button type="button" class="end-preset-btn" data-mins="45">End +45m</button>
+                  <button type="button" class="end-preset-btn" data-mins="70">End +70m</button>
+                  <button type="button" class="end-preset-btn" data-mins="90">End +90m</button>
+                </div>
+              </section>
+
+              <section class="settings-section">
+                <h3 class="settings-sec-title">Presenter Controls &amp; Navigation Lock</h3>
+
+                <label class="toggle-row">
+                  <span>Lock Forward / Backward to Presenter Only (prevent student skipping)</span>
+                  <input type="checkbox" id="set-presenter-lock" class="mac-switch" />
+                </label>
+
+                <label class="toggle-row">
+                  <span>Keep presenter controls unlocked for this session</span>
+                  <input type="checkbox" id="set-keep-admin-unlocked" class="mac-switch" />
+                </label>
+              </section>
             </div>
 
-            <div class="inline-presets">
-              <button type="button" id="btn-reset-q-timer" class="hud-btn">
-                Reset Current Sheet Timer
-              </button>
+            <!-- TAB 4: OFFLINE & DATA -->
+            <div id="settings-pane-offline" class="settings-pane hidden">
+              <section class="settings-section">
+                <h3 class="settings-sec-title">Offline Cache &amp; Local Sheet Images</h3>
+                <p id="cache-status-text" class="cache-note tabular-nums">
+                  Cached in localStorage &amp; Cache API.
+                </p>
+                <div class="inline-presets">
+                  <button type="button" id="btn-resync-files" class="hud-btn">
+                    Re-Fetch questions.txt &amp; answers.txt
+                  </button>
+                  <button type="button" id="btn-prerender-all" class="hud-btn">
+                    Pre-Render All 50 Sheet Images
+                  </button>
+                  <button type="button" id="btn-open-answers-admin" class="hud-btn hud-btn-primary">
+                    Open Answers View Now
+                  </button>
+                </div>
+              </section>
             </div>
-          </section>
+          </div>
+        </div>
 
-          <!-- Schedule: Starting Time & Ending Time Lock -->
-          <section class="settings-section">
-            <h3 class="settings-sec-title">Starting Time &amp; Ending Time Auto-Lock</h3>
-
-            <label class="toggle-row">
-              <span>Auto-Lock entire board when live time reaches Ending Time</span>
-              <input type="checkbox" id="set-end-lock-enabled" class="mac-switch" />
-            </label>
-
-            <div class="two-col">
-              <label class="field-group">
-                <span class="field-label">Starting Time</span>
-                <input type="time" id="set-start-time" class="text-input tabular-nums" />
-              </label>
-
-              <label class="field-group">
-                <span class="field-label">Ending Time</span>
-                <input type="time" id="set-end-time" class="text-input tabular-nums" />
-              </label>
-            </div>
-
-            <div class="inline-presets">
-              <button type="button" id="btn-set-start-now" class="hud-btn">
-                Start = Now
-              </button>
-              <button type="button" class="end-preset-btn" data-mins="15">End +15m</button>
-              <button type="button" class="end-preset-btn" data-mins="45">End +45m</button>
-              <button type="button" class="end-preset-btn" data-mins="70">End +70m</button>
-              <button type="button" class="end-preset-btn" data-mins="90">End +90m</button>
-            </div>
-          </section>
-
-          <!-- Navigation Lock & Presenter Persistence -->
-          <section class="settings-section">
-            <h3 class="settings-sec-title">Presenter Controls &amp; Navigation Lock</h3>
-
-            <label class="toggle-row">
-              <span>Lock Forward / Backward to Presenter Only (prevent student skipping)</span>
-              <input type="checkbox" id="set-presenter-lock" class="mac-switch" />
-            </label>
-
-            <label class="toggle-row">
-              <span>Keep presenter controls unlocked for this session</span>
-              <input type="checkbox" id="set-keep-admin-unlocked" class="mac-switch" />
-            </label>
-          </section>
-
-          <!-- Local Storage & Pre-Render Cache -->
-          <section class="settings-section">
-            <h3 class="settings-sec-title">Offline Cache &amp; Local Sheet Images</h3>
-            <p id="cache-status-text" class="cache-note tabular-nums">
-              Cached in localStorage &amp; Cache API.
-            </p>
-            <div class="inline-presets">
-              <button type="button" id="btn-resync-files" class="hud-btn">
-                Re-Fetch questions.txt &amp; answers.txt
-              </button>
-              <button type="button" id="btn-prerender-all" class="hud-btn">
-                Pre-Render All 50 Sheet Images
-              </button>
-              <button type="button" id="btn-open-answers-admin" class="hud-btn hud-btn-primary">
-                Open Answers View Now
-              </button>
-            </div>
-          </section>
+        <!-- Sticky Save Bar -->
+        <div class="settings-save-bar">
+          <span id="settings-dirty-status" class="settings-dirty-status">All changes saved</span>
+          <div class="settings-save-actions">
+            <button type="button" id="btn-settings-discard" class="hud-btn" disabled>
+              Discard
+            </button>
+            <button type="button" id="btn-settings-save" class="nav-btn nav-btn-primary settings-save-btn">
+              Save &amp; Apply
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -706,13 +864,13 @@
       </div>
     </div>
 
-    <!-- Floating Movable Round Admin Button (Visible after Myfriendsare10 unlock) -->
+    <!-- Floating Throwable Round Admin Orb (Tap = Drum Speak Wheel, Double-Press = FAB Speed Dial) -->
     <button
       type="button"
       id="admin-float-orb"
       class="admin-float-orb hidden"
-      title="Admin Control Center (Drag anywhere to move, tap to open)"
-      aria-label="Open Floating Admin Control Panel"
+      title="Tap: Speak Wheel | Double-press: Speed Dial | Drag & throw anywhere"
+      aria-label="Open Speak Wheel or Speed Dial"
     >
       <svg
         class="admin-orb-icon"
@@ -729,6 +887,115 @@
       </svg>
       <span id="admin-orb-badge" class="admin-orb-badge tabular-nums">1</span>
     </button>
+
+    <!-- Single-Tap Rotary Selector / Wheel Drum Picker for Strict Male Voice -->
+    <div
+      id="speech-wheel-popover"
+      class="speech-wheel-popover hidden"
+      role="dialog"
+      aria-label="Speak Drum Picker"
+    >
+      <div class="wheel-pop-header">
+        <div>
+          <div class="wheel-pop-title">Voice Drum Picker</div>
+          <div class="wheel-pop-sub">Strict Male · Clipped Delivery</div>
+        </div>
+        <div class="wheel-pop-head-btns">
+          <button type="button" id="btn-wheel-to-dial" class="admin-mini-btn" title="Open Speed Dial">
+            Dial
+          </button>
+          <button type="button" id="btn-wheel-close" class="admin-mini-btn" aria-label="Close Speak Wheel">
+            ×
+          </button>
+        </div>
+      </div>
+
+      <div class="admin-row-inline">
+        <label class="admin-inline-label" for="wheel-speech-target">Target</label>
+        <select id="wheel-speech-target" class="admin-select">
+          <option value="all">Current + All Active</option>
+          <option value="current">Current Device Only</option>
+          <option value="others">Other Devices Only</option>
+        </select>
+      </div>
+
+      <div class="drum-picker-wrap">
+        <button
+          type="button"
+          id="btn-drum-prev"
+          class="drum-step-btn"
+          title="Previous phrase"
+          aria-label="Previous phrase"
+        >
+          ▲
+        </button>
+        <div class="drum-viewport">
+          <div class="drum-highlight-band" aria-hidden="true"></div>
+          <div id="speech-drum-list" class="drum-scroll" role="listbox" aria-label="Voice Command Wheel">
+            <!-- Populated by app.js -->
+          </div>
+        </div>
+        <button
+          type="button"
+          id="btn-drum-next"
+          class="drum-step-btn"
+          title="Next phrase"
+          aria-label="Next phrase"
+        >
+          ▼
+        </button>
+      </div>
+
+      <div class="wheel-speak-actions">
+        <button type="button" id="btn-drum-speak" class="admin-mini-btn admin-mini-accent w-full">
+          Speak Selected
+        </button>
+        <button type="button" id="btn-drum-stop" class="admin-mini-btn">
+          Stop
+        </button>
+      </div>
+
+      <form id="wheel-speech-form" class="admin-speech-form">
+        <input
+          type="text"
+          id="wheel-speech-input"
+          class="admin-input"
+          maxlength="240"
+          placeholder="Type strict command..."
+          aria-label="Custom strict teacher command"
+        />
+        <button type="submit" class="admin-mini-btn admin-mini-accent">Say</button>
+      </form>
+    </div>
+
+    <!-- Double-Tap FAB Speed Dial around Floating Orb -->
+    <div
+      id="fab-speed-dial"
+      class="fab-speed-dial hidden"
+      role="menu"
+      aria-label="Admin Quick Speed Dial"
+    >
+      <button type="button" class="fab-dial-item" data-dial-action="devices" style="--dial-i: 0" role="menuitem">
+        <span class="fab-dial-label">Devices Panel</span>
+        <span class="fab-dial-chip" aria-hidden="true">⊞</span>
+      </button>
+      <button type="button" class="fab-dial-item" data-dial-action="control-settings" style="--dial-i: 1" role="menuitem">
+        <span class="fab-dial-label">Control Settings</span>
+        <span class="fab-dial-chip" aria-hidden="true">⚙</span>
+      </button>
+      <button type="button" class="fab-dial-item" data-dial-action="board-settings" style="--dial-i: 2" role="menuitem">
+        <span class="fab-dial-label">Board Settings</span>
+        <span class="fab-dial-chip" aria-hidden="true">☷</span>
+      </button>
+      <button type="button" class="fab-dial-item" data-dial-action="speak-wheel" style="--dial-i: 3" role="menuitem">
+        <span class="fab-dial-label">Speak Drum</span>
+        <span class="fab-dial-chip" aria-hidden="true">◉</span>
+      </button>
+      <button type="button" class="fab-dial-item" data-dial-action="watch" style="--dial-i: 4" role="menuitem">
+        <span class="fab-dial-label">Watch Viewer</span>
+        <span class="fab-dial-chip" aria-hidden="true">⌚</span>
+      </button>
+    </div>
 
     <!-- macOS Control Center Movable Admin Box -->
     <aside
@@ -963,6 +1230,7 @@
                 <select id="rem-theme" class="admin-select">
                   <option value="light">Light</option>
                   <option value="dark">Dark</option>
+                  <option value="high-contrast">High Contrast</option>
                 </select>
               </label>
               <label class="admin-field">
